@@ -50,7 +50,7 @@
 >
 > * MyBatis框架就是一个ORM框架，它可以做什么？它可以：Java对象 <----> 数据库表中的一条记录
 > * MyBatis是一个半自动化的ORM，因为MyBatis中的SQL语句需要程序员自己来写
-> * Hibernate是一个全自动化的ORM。使用Hibernate框架的时候，不需要程序员手动编写SQL，可以通过调方法自动生成，它是全自动化的ORM框架
+> * Hibernate是一个全自动化的ORM。使用Hibernate框架的时候，不需要程序员手动编写SQL，可以通过调方法自动生成，它是全自动化的ORM框架（现在很少用了）
 >
 > 目前市场上的ORM框架有（按照使用比例）：Mybatis、MybatisPlus、Spring Data JPA、Hibernate...，大部分都是Mybatis，所以我们用它。
 

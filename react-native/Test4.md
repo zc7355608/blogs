@@ -498,7 +498,7 @@ React Native 中的核心组件，是对（安卓/iOS）原生组件的封装。
     > `Animated.ValueXY` 的完整 API 请见单独页面 [animatedvaluexy](https://reactnative.cn/docs/animatedvaluexy)。
   
 
-### 第三方组件
+### 第三方组件库
 
 ##### React Native中使用第三方库：
 
@@ -542,7 +542,7 @@ npx pod-install
 npm run ios
 ```
 
-- `<WebView>`：
+- `<WebView>`：React Native WebView是React Native社区维护的WebView组件。它旨在取代旧版本RN中内置的WebView（已从核心中删除）。
 
   1. 安装：`npm i react-native-webview`
 
@@ -683,8 +683,228 @@ npm run ios
      AppRegistry.registerComponent('myproject', () => SwiperComponent)
      ```
 
-- `AsyncStorage`：
+- `AsyncStorage`：[Async Storage](https://github.com/react-native-async-storage/async-storage#readme)是一个**异步的，未加密的，持久的键值存储**解决方案，适用于您的React Native应用程序。它提供了一个与Web Storage API兼容的简单API（类似于`localStorage`，K,V都是字符串），并提供了用于批处理操作和多数据库支持的附加扩展。
 
-### 自定义组件
+  1. 安装：`npm i @react-native-async-storage/async-storage`
 
-### 路由与导航
+  2. 使用：
+
+     ```ts
+     import { createAsyncStorage } from "@react-native-async-storage/async-storage";
+     
+     // create a storage instance
+     const storage = createAsyncStorage("appDB");
+     
+     async function demo() {
+       await storage.setItem("userToken", "abc123");
+     
+       const token = await storage.getItem("userToken");
+       console.log("Stored token:", token); // abc123
+     
+       await storage.removeItem("userToken");
+     }
+     ```
+
+- `Geolocation`：适用于iOS和Android的React Native地理定位模块。
+
+  > 该库只能用于，包含了原生代码的项目。就是说：你的**项目里必须有 `android` 和 `ios` 文件夹**。
+
+  1. 安装：`npm install @react-native-community/geolocation`
+
+  2. 配置/授权：参考[Geolocation官网](https://github.com/michalchudziak/react-native-geolocation)
+
+  3. 使用：
+
+     ```ts
+     import Geolocation from '@react-native-community/geolocation';
+     
+     Geolocation.getCurrentPosition(info => console.log(info));
+     ```
+
+  以前 React Native 系统自带了定位功能，后来官方把它踢出去了，变成了我这个独立的第三方库。如果你是从老版本 RN 升级过来的，请按我的方法修改代码，将下方代码：
+
+  ```js
+  navigator.geolocation.setRNConfiguration(config);
+  ```
+
+  替换为：
+
+  ```js
+  import Geolocation from '@react-native-community/geolocation';
+  
+  Geolocation.setRNConfiguration(config);
+  ```
+
+  **注意**：如果你的项目是个**巨大的老项目**，以前几百个文件里到处都是 `navigator.geolocation`，你不想一个个去改代码； 或者你的代码是**跨平台复用**的（比如同一套代码既要在 RN 里跑，又要在纯 Web 浏览器里跑），Web 端必须依赖 `navigator.geolocation` 这个全局变量名。 那么，你有一个“作弊”的方法：**在项目最顶层的入口文件（比如 `App.js`）的最上面，手动把我这个库赋值给全局变量 `navigator.geolocation`**。
+
+  偷懒/兼容的改法：把新库“挂载”到全局变量上：
+
+  ```js
+  navigator.geolocation = require('@react-native-community/geolocation');
+  ```
+
+- `Camera`：
+
+  1. 安装VisionCamera：VisionCamera是react-native最快、最强大的相机库。它使用硝基模块构建，并在iOS上使用AVFoundation，在Android上使用CameraX。VisionCamera具有可扩展的API，允许您随时插入本机代码。
+
+     这是VisionCamera的核心包，通过npm安装：
+
+     ```sh
+     npm install react-native-vision-camera
+     ```
+
+     VisionCamera构建在`react-native-nitro-modules`之上，并使用`react-native-nitro-image`的Image类型用于照片，因此还需要安装这些依赖项：
+
+     ```sh
+     npm install react-native-nitro-modules react-native-nitro-image
+     ```
+
+  2. 添加授权：从npm安装库后，您必须将相机（以及可选的麦克风）使用权限添加到应用的清单中，参考其[官网](https://visioncamera.margelo.com/docs#2-add-permissions)进行配置。
+
+  3. 使用：在应用代码中，您现在可以请求权限并呈现视图。
+
+     ```tsx
+     import React, { useEffect } from 'react'
+     import { Camera, useCameraPermission } from 'react-native-vision-camera'
+     
+     function App() {
+       const { hasPermission, requestPermission } = useCameraPermission()
+     
+       useEffect(() => {
+         if (!hasPermission) requestPermission()
+       }, [hasPermission, requestPermission])
+     
+       return (
+         <Camera
+           style={{ flex: 1 }}
+           isActive={true}
+           device="back"
+         />
+       )
+     }
+     ```
+
+  4. 添加输出：相机可以输出到各种相机输出-例如，要捕获照片，请使用`CameraPhotoOutput`。
+
+     ```tsx
+     import React, { useEffect } from 'react'
+     import { Camera, useCameraPermission, usePhotoOutput } from 'react-native-vision-camera'
+     
+     function App() {
+       const { hasPermission, requestPermission } = useCameraPermission()
+       const photoOutput = usePhotoOutput() // new line
+     
+       useEffect(() => {
+         if (!hasPermission) requestPermission()
+       }, [hasPermission, requestPermission])
+     
+       return (
+         <Camera
+           style={{ flex: 1 }}
+           isActive={true}
+           device="back"
+           outputs={[photoOutput]} // new line
+         />
+       )
+     }
+     ```
+
+  5. 有关输出的详细信息，请参阅“[相机输出](https://visioncamera.margelo.com/docs/camera-outputs)”。
+
+- `ImagePicker`：[react-native-image-picker](https://github.com/react-native-image-picker/react-native-image-picker)是一个React Native模块，允许你从设备库或相机中选择照片/视频。
+
+  1. 安装：`npm i react-native-image-picker`，为了利用新的架构运行，还需要：
+
+     - iOS：`RCT_NEW_ARCH_ENABLED=1 npx pod-install ios`
+     - Android：在`android/gradle.properties`中将`newArchEnabled`设置为`true`
+
+  2. 配置：参考其官网进行配置。
+
+  3. 使用：
+
+     ```js
+     import {launchCamera, launchImageLibrary} from 'react-native-image-picker';
+     ```
+
+     - `launchCamera()`：启动相机拍摄照片或视频。
+
+       ```js
+       launchCamera(options?, callback);
+       
+       // You can also use as a promise without 'callback':
+       const result = await launchCamera(options?);
+       ```
+
+     - `launchImageLibrary`：启动相册挑选图像或视频。
+
+       ```js
+       launchImageLibrary(options?, callback)
+       
+       // You can also use as a promise without 'callback':
+       const result = await launchImageLibrary(options?);
+       ```
+
+     有关选项的更多信息，请参见[Options](https://github.com/react-native-image-picker/react-native-image-picker#options)。
+
+     `callback`将通过响应对象调用，请参阅[The Response Object](https://github.com/react-native-image-picker/react-native-image-picker#the-response-object)。
+  
+- `Icons`（图标库）：
+
+  > 如果你使用裸机开发（Bare CLI / 新架构）或追求极致性能，推荐使用`lucide-react-native`，一个基于SVG的图标库。
+  >
+  > 如果是基于Expo的RN项目，推荐使用`@expo/vector-icons`。它是 Expo 官方内置的图标库，**开箱即用，无需任何原生配置**。它底层封装的是[`react-native-vector-icons`](https://github.com/oblador/react-native-vector-icons)。
+
+  Lucide提供了一个React Native图标组件库，可以轻松地将图标集成到React Native应用程序中。每个图标都可以作为一个独立的React组件，允许无缝集成和自定义。
+
+  功能列表：
+
+  - 易于使用-导入图标并直接在JSX中使用。
+  - 可自定义-通过道具调整大小、颜色、笔画宽度和其他属性。
+  - Tree-shakable -只有你导入的图标会包含在你的最终包中。
+  - TypeScript支持-完全类型化的组件，提供更好的开发人员体验。
+
+  使用：
+
+  1. 首先，确保安装了`react-native-svg`（版本在12到15之间）。然后，安装图标库：`npm install lucide-react-native`
+
+  2. 使用：
+
+     Lucide是用ES模块构建的。每个图标都可以导入为一个React组件，它呈现一个`react-native-svg`元素。
+
+     ```tsx
+     import { Camera } from 'lucide-react-native';
+     
+     // Usage
+     const App = () => {
+       return <Camera />;
+     };
+     
+     export default App;
+     ```
+
+     要自定义图标的外观，您可以使用以下Props：
+
+     | name               | type      | default      |
+     | ------------------ | --------- | ------------ |
+     | `size`             | *number*  | 24           |
+     | `color`            | *string*  | currentColor |
+     | `strokeWidth`      | *number*  | 2            |
+     | `nonScalingStroke` | *boolean* | false        |
+
+     因为图标呈现为SVG元素，所以所有标准SVG属性都可以作为Props使用。具体请参阅 [MDN](https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/Presentation) 上的SVG属性列表。
+
+     ```tsx
+     // Usage
+     const App = () => {
+       return (
+         <Camera
+           size={48}
+           color="red"
+           strokeWidth={1}
+         />
+       );
+     };
+     ```
+
+     更多细节请参考[Lucide官网](https://lucide.dev/guide/)。
+

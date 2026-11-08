@@ -304,9 +304,9 @@
 
 - ### 错误边界（Error Boundary）
 
-  Try/catch块无法捕获React渲染过程中发生的错误。呈现方法或钩子中抛出的错误会在组件树中冒泡。只有[Error Boundary](https://zh-hans.react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary)才能捕获这些错误。
+  Try/catch块无法捕获React渲染过程中发生的错误。render方法或生命周期钩子中抛出的错误会在组件树中冒泡。只有[Error Boundary](https://zh-hans.react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary)才能捕获这些错误。
 
-  ```jsx
+  ```tsx
   // ❌ Try/catch块无法捕获React渲染过程中发生的错误。
   function Parent() {
     try {
@@ -317,28 +317,65 @@
   }
   ```
 
+  默认情况下，如果你的应用程序在**渲染过程中抛出错误**，React 将从屏幕上删除其 UI。为了防止这种情况，你可以将 UI 的一部分包装到 **错误边界** 中。错误边界是一个特殊的组件，可让你显示一些后备 UI，而不是显示例如错误消息这样崩溃的部分。
+
+  > 错误边界不捕获以下错误：
+  >
+  > - 事件处理函数。
+  > - 服务器端渲染的UI。
+  > - 错误边界组件本身（而不是其子组件）抛出的错误。
+  > - 异步代码（例如 `setTimeout` 或 `requestAnimationFrame` 的回调函数）；但有一个例外，即使用由 [`useTransition`](https://zh-hans.react.dev/reference/react/useTransition) Hook 返回的 [`startTransition`](https://zh-hans.react.dev/reference/react/useTransition#starttransition) 函数。在过渡函数（transition function）内部抛出的错误会被错误边界捕获
+  >
+  > 也就是说：错误边界只能捕获后代组件函数中的同步错误、Hook函数的错误，不能捕获其他组件的合成事件的错误，以及异步的错误。
+
   使用错误边界（Error Boundary）可以捕获后代组件中的错误，并渲染出备用页面。
 
-  ```jsx
-  // ✅ 使用错误边界（Error Boundary）
-  function Parent() {
-    return (
-      <ErrorBoundary>
-        <ChildComponent />
-      </ErrorBoundary>
-    );
+  要实现错误边界组件，你需要在类组件中提供 [`static getDerivedStateFromError`](https://zh-hans.react.dev/reference/react/Component#static-getderivedstatefromerror)，它允许你更新状态以响应错误并向用户显示错误消息。你还可以选择实现 [`componentDidCatch`](https://zh-hans.react.dev/reference/react/Component#componentdidcatch) 来添加一些额外的逻辑，例如将错误添加到分析服务。
+
+  ```tsx
+  import * as React from 'react';
+  
+  class ErrorBoundary extends React.Component {
+    constructor(props) {
+      super(props);
+      this.state = { hasError: false };
+    }
+  
+    // 生命周期函数，一旦子组件渲染报错，就会触发该函数的执行
+    static getDerivedStateFromError(error) {
+      // 更新状态，以便下一次渲染将显示后备 UI
+      return { hasError: true };
+    }
+  
+    // 子组件（包括后代组件）在渲染过程中抛出错误时会调用它，你可以在生产中将该错误记录到错误报告服务中
+    componentDidCatch(error, info) {
+      console.log(error, info);
+    }
+  
+    render() {
+      if (this.state.hasError) {
+        // 你可以渲染任何自定义后备 UI
+        return this.props.fallback;
+      }
+  
+      return this.props.children;
+    }
   }
   ```
 
-  错误边界的特点：只能捕获后代组件函数中的同步错误、Hook函数的错误，不能捕获其他组件的合成事件的错误，以及异步的错误。
+  然后你可以用它包装组件树的一部分：
 
-  > 对应类组件生命周期钩子中的错误、以及`render()`方法中的错误。
+  ```tsx
+  <ErrorBoundary fallback={<p>Something went wrong</p>}>
+    <ChildComponent />
+  </ErrorBoundary>
+  ```
 
-  ##### 什么情况下使用错误边界？
+  如果 `Profile` 或其子组件抛出错误，`ErrorBoundary` 将“捕获”该错误，然后显示带有你提供的错误消息的后备 UI，并向你的错误报告服务发送生产错误报告。
 
-  如果父组件中要使用某个子组件，该子组件可能会发生错误，那么需要在父组件中使用错误边界，将错误限制在子组件中，不要影响父组件中其他地方的正常展示。
+  > 注意：目前还没有办法将错误边界编写为函数式组件。但是你不必自己编写错误边界类。例如，你可以使用 [`react-error-boundary`](https://github.com/bvaughn/react-error-boundary) 包来代替。
 
-  ##### 注意：错误边界只适用于生产环境，开发环境下页面还是会报错的。
+  注意：**错误边界只适用于生产环境，开发环境下页面还是会报错的**。
 
 - ### `<form>`的`action`属性
 

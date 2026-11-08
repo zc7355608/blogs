@@ -4,37 +4,37 @@
 
   - #### 什么是Java？
 
-     > - Java最早是由SUN公司（目前已被Oracle收购）的**詹姆斯·高斯林**在上个世纪90年代初开发的一种编程语言，最初被命名为Oak，目标是针对小型家电设备的嵌入式应用，结果市场没啥反响。谁料到互联网的崛起，让Oak重新焕发了生机，于是SUN公司改造了Oak，在1995年以Java的名称正式发布，原因是Oak已经被人注册了，因此SUN注册了Java这个商标。随着互联网的高速发展，Java逐渐成为最重要的网络编程语言。
+     Java最早是由SUN公司（目前已被Oracle收购）的**詹姆斯·高斯林**在上个世纪90年代初开发的一种编程语言，最初被命名为Oak，目标是针对小型家电设备的嵌入式应用，结果市场没啥反响。谁料到互联网的崛起，让Oak重新焕发了生机，于是SUN公司改造了Oak，在1995年以Java的名称正式发布，原因是Oak已经被人注册了，因此SUN注册了Java这个商标。随着互联网的高速发展，Java逐渐成为最重要的网络编程语言。
+     
+     随着Java的发展，SUN给Java又分出了三个不同版本：
+     
+     - Java SE：Standard Edition
+     - Java EE：Enterprise Edition
+     - Java ME：Micro Edition
+     
+     三者的关系：
+     
+     ![image-20240928194616639](./assets/image-20240928194616639.png)
+     
+     简单来说，Java SE就是标准版，包含标准的JVM和标准库，而Java EE是企业版，它只是在Java SE的基础上加上了大量的API和库，以便方便开发Web应用、数据库、消息服务等，Java EE的应用使用的JVM和Java SE完全相同。
+     
+     而Java ME的JVM和Java SE的JVM不同，它是一个针对嵌入式设备的“瘦身版”，Java SE的标准库无法在Java ME上使用，Java ME的虚拟机也是“瘦身版”。
+     
+     > **虚拟机（JVM）：**
      >
-     > - 随着Java的发展，SUN给Java又分出了三个不同版本：
-     >
-     >   - Java SE：Standard Edition
-     >   - Java EE：Enterprise Edition
-     >   - Java ME：Micro Edition
-     >
-     > - 三者的关系：
-     >
-     >   ![image-20240928194616639](./assets/image-20240928194616639.png)
-     >
-     > - 简单来说，Java SE就是标准版，包含标准的JVM和标准库，而Java EE是企业版，它只是在Java SE的基础上加上了大量的API和库，以便方便开发Web应用、数据库、消息服务等，Java EE的应用使用的JVM和Java SE完全相同。
-     >
-     > - 而Java ME的JVM和Java SE的JVM不同，它是一个针对嵌入式设备的“瘦身版”，Java SE的标准库无法在Java ME上使用，Java ME的虚拟机也是“瘦身版”。
-     >
-     >   > **虚拟机（JVM）：**
-     >   >
-     >   > - **JVM（JAVA VIRTUAL MACHINE）是一种规范**，是Java最核心技术，也是跨平台的基础。它可以使用软件来实现，例如：IBM, SUN, BEA等；也可以使用硬件来实现，例如：SUM/Intel公司研发的Java芯片。
-     >   > - JVM就是一个由软件或硬件模拟的、用于执行bytecodes字节码的计算机。它同样也定义了指令集、寄存器集、结构栈、垃圾收集堆、内存区域。
-     >
-     > - 毫无疑问，Java SE是整个Java平台的核心，而Java EE是进一步学习Web应用所必须的。我们熟悉的Spring等框架都是Java EE开源生态系统的一部分。不幸的是，Java ME从来没有真正流行起来，反而是Android开发成为了移动平台的标准之一，因此，没有特殊需求，不建议学习Java ME。
-     >
-     > - 推荐的Java学习路线图如下：
-     >
-     >   1. 首先要学习Java SE，掌握Java语言本身、Java核心开发技术以及Java标准库的使用。
-     >   2. 如果继续学习Java EE，那么Spring框架、数据库开发、分布式架构就是需要学习的。
-     >   3. 如果要学习大数据开发，那么Hadoop、Spark、Flink这些大数据平台就是需要学习的，他们都基于Java或Scala开发。
-     >   4. 如果想要学习移动开发，那么就深入Android平台，掌握Android App开发。
-     >
-     >   无论怎么选择，Java SE的核心技术是基础，这个教程的目的就是让你完全精通Java SE并掌握Java EE！
+     > - **JVM（JAVA VIRTUAL MACHINE）是一种规范**，是Java最核心技术，也是跨平台的基础。它可以使用软件来实现，例如：IBM, SUN, BEA等；也可以使用硬件来实现，例如：SUM/Intel公司研发的Java芯片。
+     > - JVM就是一个由软件或硬件模拟的、用于执行bytecodes字节码的计算机。它同样也定义了指令集、寄存器集、结构栈、垃圾收集堆、内存区域。
+     
+     毫无疑问，Java SE是整个Java平台的核心，而Java EE是进一步学习Web应用所必须的。我们熟悉的Spring等框架都是Java EE开源生态系统的一部分。不幸的是，Java ME从来没有真正流行起来，反而是Android开发成为了移动平台的标准之一，因此，没有特殊需求，不建议学习Java ME。
+     
+     推荐的Java学习路线图如下：
+     
+     1. 首先要学习Java SE，掌握Java语言本身、Java核心开发技术以及Java标准库的使用。
+     2. 如果继续学习Java EE，那么Spring框架、数据库开发、分布式架构就是需要学习的。
+     3. 如果要学习大数据开发，那么Hadoop、Spark、Flink这些大数据平台就是需要学习的，他们都基于Java或Scala开发。
+     4. 如果想要学习移动开发，那么就深入Android平台，掌握Android App开发。
+     
+     无论怎么选择，Java SE的核心技术是基础，这个教程的目的就是让你完全精通Java SE并掌握Java EE！
 
   - #### Java的发展史
 
@@ -60,7 +60,7 @@
 
   - #### Java的特点
 
-     > Java介于编译型语言和解释型语言之间。编译型语言如C、C++，代码是直接编译成机器码执行，但是不同的平台（x86、ARM等）CPU的指令集不同，因此，需要编译出每一种平台的对应机器码。解释型语言如Python、Ruby没有这个问题，可以由解释器直接加载源码然后运行，代价是运行效率太低。而Java是将代码编译成一种“字节码”，它类似于抽象的CPU指令，然后，针对不同平台编写虚拟机，不同平台的虚拟机负责加载字节码并执行，这样就实现了“一次编写，到处运行”的效果。当然，这是针对Java开发者而言。对于虚拟机，需要为每个平台分别开发。为了保证不同平台、不同公司开发的虚拟机都能正确执行Java字节码，SUN公司制定了一系列的Java虚拟机规范。从实践的角度看，JVM的兼容性做得非常好，低版本的Java字节码完全可以正常运行在高版本的JVM上。
+     Java介于编译型语言和解释型语言之间。编译型语言如C、C++，代码是直接编译成机器码执行，但是不同的平台（x86、ARM等）CPU的指令集不同，因此，需要编译出每一种平台的对应机器码。解释型语言如Python、Ruby没有这个问题，可以由解释器直接加载源码然后运行，代价是运行效率太低。而Java是将代码编译成一种“字节码”，它类似于抽象的CPU指令，然后，针对不同平台编写虚拟机，不同平台的虚拟机负责加载字节码并执行，这样就实现了“一次编写，到处运行”的效果。当然，这是针对Java开发者而言。对于虚拟机，需要为每个平台分别开发。为了保证不同平台、不同公司开发的虚拟机都能正确执行Java字节码，SUN公司制定了一系列的Java虚拟机规范。从实践的角度看，JVM的兼容性做得非常好，低版本的Java字节码完全可以正常运行在高版本的JVM上。
 
   - #### JDK和JRE
 
@@ -68,7 +68,7 @@
 
      - ##### JRE：Java Runtime Environment（Java的运行环境）
 
-     > 简单来说，JRE就是运行Java程序所需的环境，包括运行Java字节码的虚拟机及需要的核心库。而JDK则包含了编译Java代码所需的编译器、调试器等开发工具。
+     简单来说，JRE就是运行Java程序所需的环境，包括运行Java字节码的虚拟机及需要的核心库。而JDK则包含了编译Java代码所需的编译器、调试器等开发工具。
 
      ###### **注意**：从JDK9开始，jdk的目录中就没有单独的jre目录了，JDK中已经内嵌了JRE，所以没必要再额外包含JRE了，需要单独的JRE则单独下载即可。
 
@@ -92,20 +92,20 @@
 
   - #### Java开发环境搭建
 
-     > 1. 到Oracle官网下载对应版本的JDK（Oracle JDK），双击安装即可。注意：安装路径不要有中文、空格或特殊字符。（LTS后缀的JDK是长期支持版）
-     >
-     > 2. 配置环境变量（Windows）：（安装高版本JDK会自动配一个javapath环境变量，可以删掉）
-     >
-     >    1. 在系统环境变量中添加`JAVA_HOME`环境变量，值为JDK的安装目录（没有`bin\`）。
-     >
-     >       > 由于后面用到的很多工具，如Maven、Tomcat..等，都是Java写的，都需要依赖JDK来运行。并且它们运行默认都会去找`JAVA_HOME`所指定的JDK，因此这里这样配置比较通用。
-     >
-     >    2. 在系统环境变量`Path`中追加：`%JAVA_HOME%\bin`
-     >
-     >    3. 打开DOS命令窗口，输入`java`并回车，如果出现Java21的版本号说明配置成功。
-     >
-     >
-     > 之所以要配置环境变量，是因为我们开发时要在不同位置执行`java/javac`命令，而DOS中执行的所有命令都必须在Path环境变量中配置，这样系统才知道该命令所对应的可执行程序在哪里。
+     1. 到Oracle官网下载对应版本的JDK（Oracle JDK），双击安装即可。注意：安装路径不要有中文、空格或特殊字符。（LTS后缀的JDK是长期支持版）
+     
+     2. 配置环境变量（Windows）：（安装高版本JDK会自动配一个javapath环境变量，可以删掉）
+     
+        1. 在系统环境变量中添加`JAVA_HOME`环境变量，值为JDK的安装目录（没有`bin\`）。
+     
+           > 由于后面用到的很多工具，如Maven、Tomcat..等，都是Java写的，都需要依赖JDK来运行。并且它们运行默认都会去找`JAVA_HOME`所指定的JDK，因此这里这样配置比较通用。
+     
+        2. 在系统环境变量`Path`中追加：`%JAVA_HOME%\bin`
+     
+        3. 打开DOS命令窗口，输入`java`并回车，如果出现Java21的版本号说明配置成功。
+     
+     
+     之所以要配置环境变量，是因为我们开发时要在不同位置执行`java/javac`命令，而DOS中执行的所有命令都必须在Path环境变量中配置，这样系统才知道该命令所对应的可执行程序在哪里。
 
      ###### 细心的童鞋还可以在`JAVA_HOME`的`bin`目录下找到很多可执行文件：
 
@@ -119,14 +119,18 @@
 
      - ##### DOS简介：
 
-       > - DOS是英文“Disk Operating System”的缩写，其中文含意是“磁盘操作系统”。简单来说，DOS就是一个单用户、单任务的操作系统。
-       > - 从1981年直到1995年的15年间，磁盘操作系统在IBM PC兼容机市场中占有举足轻重的地位。而且，若是把部分以DOS为基础的Microsoft Windows版本，如Windows 95、Windows 98和Windows Me等都算进去的话，那么其商业寿命至少可以算到2000年。微软的所有后续版本中，磁盘操作系统仍然被保留着。
-       > - 家族包括MS-DOS、PC-DOS、DR-DOS、PTS-DOS、ROM-DOS、JM-OS等，其中以MS-DOS最为著名。虽然这些系统常被简称为“DOS”，但几乎没有系统单纯以“DOS”命名（只有一个毫无关连的1960年代IBM大型主机操作系统以此命名）。此外，有几个和DOS无关、在非x86的微计算机系统上运行的磁盘操作系统在名称中也有“DOS”字眼，而且在专门讨论该机器的场合中也会简称为“DOS”（例如：AmigaDOS、AMSDOS、ANDOS、AppleDOS、Atari DOS、Commodore DOS、CSI-DOS、ProDOS、TRS-DOS等），但这些系统和DOS可执行文件以及MS-DOS API并不兼容。
+       DOS是英文“Disk Operating System”的缩写，其中文含意是“磁盘操作系统”。简单来说，DOS就是一个单用户、单任务的操作系统。
+
+       从1981年直到1995年的15年间，磁盘操作系统在IBM PC兼容机市场中占有举足轻重的地位。而且，若是把部分以DOS为基础的Microsoft Windows版本，如Windows 95、Windows 98和Windows Me等都算进去的话，那么其商业寿命至少可以算到2000年。微软的所有后续版本中，磁盘操作系统仍然被保留着。
+
+       家族包括MS-DOS、PC-DOS、DR-DOS、PTS-DOS、ROM-DOS、JM-OS等，其中以MS-DOS最为著名。虽然这些系统常被简称为“DOS”，但几乎没有系统单纯以“DOS”命名（只有一个毫无关连的1960年代IBM大型主机操作系统以此命名）。此外，有几个和DOS无关、在非x86的微计算机系统上运行的磁盘操作系统在名称中也有“DOS”字眼，而且在专门讨论该机器的场合中也会简称为“DOS”（例如：AmigaDOS、AMSDOS、ANDOS、AppleDOS、Atari DOS、Commodore DOS、CSI-DOS、ProDOS、TRS-DOS等），但这些系统和DOS可执行文件以及MS-DOS API并不兼容。
 
      - ##### 常用的DOS命令：
 
-       > cd、md、rd、copy、del、ipconfig、ping、exit、cls、help...
-
+       ```tex
+       cd、md、rd、copy、del、ipconfig、ping、exit、cls、help...
+       ```
+       
        ###### 注意：DOS命令不区分大小写，但是文件或文件夹需要区分大小写。
 
   - #### 第一个Java程序：HelloWorld
@@ -171,7 +175,7 @@
 
   - #### 主方法中的参数
 
-    > Java程序的入口是`main`方法（主方法），而`main`方法可以接受命令行参数。这些参数由用户输入，JVM接收并传给main方法的`String[]`型参数args中。（注意：接收的是`java 类名`后面的参数）
+    Java程序的入口是`main`方法（主方法），而`main`方法可以接受命令行参数。这些参数由用户输入，JVM接收并传给main方法的`String[]`型参数args中。（注意：接收的是`java 类名`后面的参数）
 
   - #### 输入和输出
 
@@ -1513,7 +1517,7 @@
        > **jar包实际上就是一个zip格式的压缩文件，而jar包相当于目录**。如果我们要执行一个jar包的`class`，就可以把jar包放到`classpath`中：
        >
        > ```bash
-       > java -cp "./hello.jar abc.xyz.Hello"
+       > java -cp "./hello.jar" abc.xyz.Hello
        > ```
        >
        > 这样JVM会自动在`hello.jar`文件里去搜索某个类。
@@ -1603,9 +1607,9 @@
      > 
      > ```java
      >public class Hello {
-     >      public static void hello(String name) {
-     >        	System.out.println("hello".indent(4));
-     >      }
+     >    		public static void hello() {
+     >    				System.out.println("hello".indent(4));
+     >    		}
      >}
      > ```
      >
@@ -1680,26 +1684,26 @@
        >
        > ```java
        > module hello.world {
-       > 	requires java.base; // 可不写，任何模块都会自动引入java.base
-       > 	requires java.xml;
+       >     requires java.base; // 可不写，任何模块都会自动引入java.base
+       >     requires java.xml;
        > }
        > ```
        >
-       > 其中，`module、requires` 是模块场景下的关键字（也叫上下文关键字，不是Java语言的关键字），后面的`hello.world`是模块的名称，它的命名规范与包一致。花括号的`requires xxx;`表示这个模块需要引用的其他模块名。除了`java.base`可以被自动引入外，这里我们引入了一个`java.xml`的模块。
+       > 其中，`module、requires` 是模块场景下的关键字（也叫上下文关键字，不是Java语言的关键字），后面的`hello.world`是模块的名称，它的命名规范与Java的包名规范是一致的。花括号的`requires xxx;`表示这个模块需要引用的其他模块名。除了`java.base`可以被自动引入外，这里我们引入了一个`java.xml`的模块。
        >
        > **当我们使用模块声明了依赖关系后，才能使用引入的模块**。例如，`Main.java`代码如下：
        >
        > ```java
+       > // 必须引入java.xml模块后才能使用Main这个类
        > package com.itranswarp.sample;
        > 
-       > // 必须引入java.xml模块后才能使用其中的类:
        > import javax.xml.XMLConstants;
        > 
        > public class Main {
-       > 	public static void main(String[] args) {
-       > 		Greeting g = new Greeting();
-       > 		System.out.println(g.hello(XMLConstants.XML_NS_PREFIX));
-       > 	}
+       >     public static void main(String[] args) {
+       >         Greeting g = new Greeting();
+       >         System.out.println(g.hello(XMLConstants.XML_NS_PREFIX));
+       >     }
        > }
        > ```
        >
@@ -1741,13 +1745,13 @@
        >    $ jar --create --file hello.jar --main-class com.itranswarp.sample.Main -C bin .
        >    ```
        >
-       >    现在我们就在当前目录下得到了`hello.jar`这个jar包，它和普通jar包并无区别，可以直接使用命令`java -jar hello.jar`来运行它。但是我们的目标是创建模块，所以，继续使用JDK自带的`jmod`命令把一个jar包转换成模块：
+       >    现在我们就在当前目录下得到了`hello.jar`这个jar包，它和普通jar包并无区别，可以直接使用命令`java -jar hello.jar`来运行它。但是我们的目标是创建模块，所以，继续使用JDK自带的`jmod`命令把一个jar包转换成jmod模块：
        >
        >    ```bash
        >    $ jmod create --class-path hello.jar hello.jmod
        >    ```
        >
-       >    于是，在当前目录下我们又得到了`hello.jmod`这个模块文件，这就是最后打包出来的传说中的模块！
+       >    于是，在当前目录下我们又得到了`hello.jmod`这个文件，这就是传说中的模块，而它的模块名叫`hello.world`（刚刚在`module-info.java`中定义的）。
    
      - ##### 运行模块：
    
@@ -1819,10 +1823,10 @@
        >
        > ```java
        > module hello.world {
-       >        exports com.itranswarp.sample;
+       >    		exports com.itranswarp.sample;
        > 
-       >        requires java.base;
-       >     requires java.xml;
+       >    		requires java.base;
+       >    		requires java.xml;
        > }
        > ```
        >
