@@ -1,112 +1,110 @@
 ## Mybatis的缓存
 
-> 缓存（cache）是一种，通过减少IO交互，来提高程序的执行效率的机制。
+缓存（cache）是一种，通过减少IO交互，来提高程序的执行效率的机制。
 
-- ##### Mybatis中的缓存机制：
+#### Mybatis中的缓存机制
 
-  > Mybatis中的缓存机制只针对于DQL语句，它将上次select语句的执行结果（pojo对象）放到缓存（内存）当中，下一次还是同一条DQL语句的话，就不去数据库中取数据了，直接从本地缓存中找。这样一方面减少了IO，另一方面不再执行繁琐的查找算法，效率大大提升。缓存是我们程序开发中优化程序执行效率的一个重要手段。
+Mybatis中的缓存机制只针对于DQL语句，它将上次`Select`语句的执行结果（Java对象）放到缓存（内存）当中，下一次还是同一条DQL语句的话，就不去数据库中查数据了，直接从本地缓存中找。这样一方面减少了IO，另一方面不再执行繁琐的查找算法，效率大大提升。缓存是我们程序开发中优化程序执行效率的一个重要手段。
 
-- ##### Mybatis缓存包括：
+Mybatis中的缓存分为：
 
-  - 一级缓存：将查询到的数据存储到`SqlSession`中。
+- 一级缓存：将查询到的数据存储到`SqlSession`中。
+- 二级缓存：将查询到的数据存储到`SqlSessionFactory`中。二级缓存是以每个Mapper文件为单位划分的，每个Mapper文件都有自己独立的二级缓存，也就是每个表一份。Mapper文件中也可以使用第三方的缓存去代替自带的二级缓存，比如EhCache【Java语言开发】、Memcache【C语言开发】等。
 
-  - 二级缓存：将查询到的数据存储到`SqlSessionFactory`中。二级缓存是以每个Mapper文件为单位划分的，每个Mapper文件都有自己独立的二级缓存。Mapper文件也可以使用第三方的缓存去代替自带的二级缓存：比如EhCache【Java语言开发】、Memcache【C语言开发】等。
+它们的区别是：范围不同。一级缓存是`SqlSession`对象，是局部的；二级缓存是`SqlSessionFactory`对象，数据库级别。
 
-    > 区别：范围不同。一级缓存是SqlSession对象，是局部的；二级缓存是SqlSessionFactory对象，数据库级别。
+缓存的使用：
 
-- ##### 缓存的使用：
+- **一级缓存**：默认开启，不需要做任何配置。只要使用同一个`SqlSession`对象执行同一条DQL语句，就会走缓存；手动清空一级缓存用`sqlSession.clearCache();`
 
-  - **一级缓存**：默认开启，不需要做任何配置。只要使用同一个SqlSession对象执行同一条DQL语句，就会走缓存；手动清空一级缓存用`sqlSession.clearCache();`
-
-    > ###### 一级缓存什么时候失效？
-    >
-    > 不同的SqlSession对象，一级缓存肯定不同。或者不同的DQL语句，肯定也不走缓存。
-    >
-    > ###### 注意：两次DQL中间，进行了任何增删改（DML）操作，一级缓存、二级缓存都会失效。（无论哪张表，只要有DML操作）
-
-  - **二级缓存**：二级缓存的范围是在SqlSessionFactory内，也就是数据库范围，使用二级缓存需要同时具备以下几个条件：
-    1. 核心配置文件中，全局开启二级缓存（默认）：`<setting name="cacheEnabled" value="true"/>`，此时所有使用了二级缓存的Mapper文件都会缓存查询到的对象。**Mybatis默认就开启了二级缓存，因此无需设置**。
-    2. 在需要使用二级缓存的SqlMapper.xml文件中添加配置：`<cache/>`
-    3. 使用二级缓存的pojo对象必须是可序列化的，也就是必须实现`Serializable`接口。
-    4. SqlSession对象`close()`关闭或`submit()`提交之后，一级缓存中的数据才会被写入到二级缓存当中，此时二级缓存才可用。
-
-  - 缓存标签`<cache/>`中可以出现的属性：（二级缓存中可以配置很多属性）
-    - `flushInterval`（刷新间隔）：二级缓存的刷新时间间隔，单位毫秒；如果没有设置，就代表不刷新缓存，只要内存足够大，会一直会向二级缓存中缓存数据，直到执行了增删改。
-    - `size`：设置二级缓存中最多可存储的java对象数量，默认值1024个Java对象。
-    - `eviction`（驱逐）：指定从缓存中删除某个对象时所使用的淘汰算法，默认采用LRU策略。策略有以下几种：
-      - LRU：Least Recently Used，最近最少使用。优先淘汰在间隔时间内使用频率最低的对象。(其实还有一种LFU算法，淘汰最不常用)
-      - FIFO：First In First Out，一种先进先出的数据缓存器。先进入二级缓存的对象最先被淘汰。
-      - SOFT：软引用。淘汰软引用指向的对象，具体算法和JVM的垃圾回收算法有关。
-      - WEAK：弱引用。淘汰弱引用指向的对象。具体算法和JVM的垃圾回收算法有关。
-    - `readOnly`：值可以是true或false；
-      - true：相同的sql语句执行之后返回的对象是共享的同一个，堆中地址相同，虽然性能好，但是多线程并发可能会存在安全问题。
-      - false：相同的sql语句执行之后返回的对象是克隆的副本，调用了clone方法，堆中地址不同，虽然性能一般，但安全。
-
-- ##### Mybatis集成第三方缓存EhCache：
-
-  > Mybatis对外提供了接口，可以通过集成第三方的缓存组件，来代替Mybatis自带的二级缓存，一级缓存是无法替代的。
-  > 常见的第三方缓存有EhCache、Memcache等。
-  > EhCache是Java写的，Memcache是C语言写的，所以Mybatis集成EhCache较为常见。按照以下步骤操作就可以：
+  > 一级缓存什么时候失效？
   >
-  > 1. 引入Mybatis整合ehcache的依赖：
+  > 不同的`SqlSession`对象，一级缓存肯定不同；或者不同的DQL语句，肯定也不走缓存。
   >
-  >    ```xml
-  >    <!-- Mybatis集成ehcache的组件 -->
-  >    <dependency>
-  >        <groupId>org.mybatis.caches</groupId>
-  >        <artifactId>mybatis-ehcache</artifactId>
-  >        <version>1.2.2</version>
-  >    </dependency>
-  >    ```
-  >
-  > 2. 在类路径resources下新建`echcache.xml`文件：
-  >
-  >    ```xml
-  >    <?xml version="1.0" encoding="UTF-8"?>
-  >    <ehcache xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  >             xsi:noNamespaceSchemaLocation="http://ehcache.org/ehcache.xsd"
-  >             updateCheck="false">
-  >        <!--磁盘存储:将缓存中暂时不使用的对象,转移到硬盘,类似于Windows系统的虚拟内存-->
-  >        <diskStore path="d:/ehcache"/>
-  >         
-  >        <!--defaultCache：默认的管理策略-->
-  >        <!--eternal：设定缓存的elements是否永远不过期。如果为true，则缓存的数据始终有效，如果为false那么还要根据timeToIdleSeconds，timeToLiveSeconds判断-->
-  >        <!--maxElementsInMemory：在内存中缓存的element的最大数目-->
-  >        <!--overflowToDisk：如果内存中数据超过内存限制，是否要缓存到磁盘上-->
-  >        <!--diskPersistent：是否在磁盘上持久化。指重启jvm后，数据是否有效。默认为false-->
-  >        <!--timeToIdleSeconds：对象空闲时间(单位：秒)，指对象在多长时间没有被访问就会失效。只对eternal为false的有效。默认值0，表示一直可以访问-->
-  >        <!--timeToLiveSeconds：对象存活时间(单位：秒)，指对象从创建到失效所需要的时间。只对eternal为false的有效。默认值0，表示一直可以访问-->
-  >        <!--memoryStoreEvictionPolicy：缓存的3 种清空策略-->
-  >        <!--FIFO：first in first out (先进先出)-->
-  >        <!--LFU：Less Frequently Used (最少使用).意思是一直以来最少被使用的。缓存的元素有一个hit 属性，hit 值最小的将会被清出缓存-->
-  >        <!--LRU：Least Recently Used(最近最少使用). (ehcache 默认值).缓存的元素有一个时间戳，当缓存容量满了，而又需要腾出地方来缓存新的元素的时候，那么现有缓存元素中时间戳离当前时间最远的元素将被清出缓存-->
-  >        <defaultCache eternal="false" maxElementsInMemory="1000" overflowToDisk="false" diskPersistent="false"
-  >                      timeToIdleSeconds="0" timeToLiveSeconds="600" memoryStoreEvictionPolicy="LRU"/>
-  >       </ehcache>
-  >    ```
-  >    
-  >3. 在需要使用此缓存的Mapper.xml文件中用type属性设置：
-  > 
-  >   ```xml
-  >    <cache type="org.mybatis.caches.ehcache.EhcacheCache"/>
-  >   ```
+  > 注意：**两次DQL之间，进行了任何增删改（DML）操作，一级缓存、二级缓存都会失效**。（无论哪张表，只要有DML操作）
 
-------
+- **二级缓存**：二级缓存的范围是在`SqlSessionFactory`内，也就是数据库范围。使用二级缓存需要同时具备以下几个条件：
+  
+  1. Mybatis的核心配置文件中，默认会全局开启二级缓存：`<setting name="cacheEnabled" value="true"/>`。此时所有开启了二级缓存的Mapper文件都会缓存查询结果对象。**Mybatis默认就开启了全局二级缓存**，因此无需设置。
+  2. 在需要使用二级缓存的`XxxMapper.xml`文件中添加配置：`<cache/>`
+  3. 使用二级缓存的JavaBean对象必须是可序列化的，也就是必须实现`Serializable`接口。
+  4. `SqlSession`对象`close()`关闭、或`submit()`提交后，一级缓存中的数据才会被写入到二级缓存当中，此时二级缓存才可用。
+  
+- 缓存标签`<cache/>`中的属性：（不仅仅以下属性）
+  - `flushInterval`（刷新间隔）：二级缓存的刷新时间间隔，单位毫秒；如果没有设置，就代表不刷新缓存，只要内存足够大，会一直会向二级缓存中缓存数据，直到执行了增删改。
+  - `size`：设置二级缓存中最多可存储的Java对象数量，默认值1024个Java对象。
+  - `eviction`（驱逐）：指定从缓存中删除某个对象时所使用的淘汰算法，默认采用LRU策略。策略有以下几种：
+    - LRU：Least Recently Used，最近最少使用。优先淘汰在间隔时间内使用频率最低的对象。(其实还有一种LFU算法，淘汰最不常用)
+    - FIFO：First In First Out，一种先进先出的数据缓存器。先进入二级缓存的对象最先被淘汰。
+    - SOFT：软引用。淘汰软引用指向的对象，具体算法和JVM的垃圾回收算法有关。
+    - WEAK：弱引用。淘汰弱引用指向的对象。具体算法和JVM的垃圾回收算法有关。
+  - `readOnly`：值可以是`true`或`false`；
+    - `true`：相同的SQL语句执行之后返回的对象是共享的同一个，堆中地址相同，虽然性能好，但是多线程并发可能会存在安全问题。
+    - `false`：相同的SQL语句执行后返回的对象是克隆的副本，调用的`clone()`方法（堆中地址不同）。虽然性能一般，但安全。
 
-### MyBatis的逆向工程
+#### Mybatis集成第三方缓存EhCache
 
-> 所谓的逆向工程是：根据数据库表逆向生成Java的pojo类、XxxMapper.xml文件、Mapper接口。要完成这个工作，需要借助maven中别人写好的逆向工程插件。思考：使用这个插件的话，需要给这个插件配置哪些信息？
->
-> - pojo类名、包名以及生成位置
-> - Mapper.xml文件的文件名以及生成位置
-> - Mapper接口名以及生成位置
-> - 连接数据库的信息
-> - 指定数据库中的哪些表参与逆向工程
-> - ......
->
-> 逆向工程的配置与使用：
+Mybatis对外提供了接口，可以通过集成第三方的缓存组件，来**代替Mybatis自带的二级缓存，一级缓存是无法替代的**。
+常见的第三方缓存有EhCache、Memcache等。
+EhCache是Java写的，Memcache是C语言写的，所以Mybatis集成EhCache较为常见。按照以下步骤操作：
 
-1. 在maven的pom文件中添加逆向工程插件依赖：
+1. 引入Mybatis整合`ehcache`的依赖：
+
+   ```xml
+   <!-- Mybatis集成ehcache的组件 -->
+   <dependency>
+       <groupId>org.mybatis.caches</groupId>
+       <artifactId>mybatis-ehcache</artifactId>
+       <version>1.2.2</version>
+   </dependency>
+   ```
+
+2. 在类路径`resources`下新建`echcache.xml`文件：
+
+   ```xml
+   <?xml version="1.0" encoding="UTF-8"?>
+   <ehcache xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:noNamespaceSchemaLocation="http://ehcache.org/ehcache.xsd"
+            updateCheck="false">
+       <!--磁盘存储:将缓存中暂时不使用的对象,转移到硬盘,类似于Windows系统的虚拟内存-->
+       <diskStore path="d:/ehcache"/>
+   
+       <!--defaultCache：默认的管理策略-->
+       <!--eternal：设定缓存的elements是否永远不过期。如果为true，则缓存的数据始终有效，如果为false那么还要根据timeToIdleSeconds，timeToLiveSeconds判断-->
+       <!--maxElementsInMemory：在内存中缓存的element的最大数目-->
+       <!--overflowToDisk：如果内存中数据超过内存限制，是否要缓存到磁盘上-->
+       <!--diskPersistent：是否在磁盘上持久化。指重启jvm后，数据是否有效。默认为false-->
+       <!--timeToIdleSeconds：对象空闲时间(单位：秒)，指对象在多长时间没有被访问就会失效。只对eternal为false的有效。默认值0，表示一直可以访问-->
+       <!--timeToLiveSeconds：对象存活时间(单位：秒)，指对象从创建到失效所需要的时间。只对eternal为false的有效。默认值0，表示一直可以访问-->
+       <!--memoryStoreEvictionPolicy：缓存的3 种清空策略-->
+       <!--FIFO：first in first out (先进先出)-->
+       <!--LFU：Less Frequently Used (最少使用).意思是一直以来最少被使用的。缓存的元素有一个hit 属性，hit 值最小的将会被清出缓存-->
+       <!--LRU：Least Recently Used(最近最少使用). (ehcache 默认值).缓存的元素有一个时间戳，当缓存容量满了，而又需要腾出地方来缓存新的元素的时候，那么现有缓存元素中时间戳离当前时间最远的元素将被清出缓存-->
+       <defaultCache eternal="false" maxElementsInMemory="1000" overflowToDisk="false" diskPersistent="false"
+                     timeToIdleSeconds="0" timeToLiveSeconds="600" memoryStoreEvictionPolicy="LRU"/>
+      </ehcache>
+   ```
+
+3. 在需要开启二级缓存的`XxxMapper.xml`文件中用`type`属性设置：
+
+   ```xml
+   <cache type="org.mybatis.caches.ehcache.EhcacheCache"/>
+   ```
+
+## MyBatis的逆向工程
+
+所谓的逆向工程是：根据数据库表逆向生成Java的POJO类、`XxxMapper.xml`文件、`Mapper`接口。要完成这个工作，需要借助Maven中别人写好的逆向工程插件。思考：使用这个插件的话，需要给这个插件配置哪些信息？
+
+- POJO类名、包名以及生成位置
+- `XxxMapper.xml`文件的文件名以及生成位置
+- `Mapper`接口名以及生成位置
+- 连接数据库的信息
+- 指定数据库中的哪些表参与逆向工程
+- ......
+
+#### 逆向工程的配置与使用：
+
+1. 在Maven的`pom.xml`文件中添加逆向工程插件依赖：
 
    ```xml
    <!--定制构建过程-->
@@ -137,8 +135,9 @@
    </build>
    ```
 
-2. 配置逆向工程配置文件generatorConfig.xml：在该文件里设置你的数据库，以及生成类的一些信息..
-   （注意：文件名必须叫做**generatorConfig.xml**，而且**必须要放在类路径resources**下）
+2. 配置逆向工程配置文件`generatorConfig.xml`：在该文件里设置你的数据库，以及生成类的一些信息..
+
+   > 注意：文件名必须叫做`generatorConfig.xml`，而且必须要放在类路径`resources`下。
 
    ```xml
    <?xml version="1.0" encoding="UTF-8"?>
@@ -197,17 +196,15 @@
    </generatorConfiguration>
    ```
 
-3. 最后运行插件即可，生成的文件：
+3. 最后运行该Maven插件即可，生成的文件：
 
    ![image-20240330212313416](./assets/image-20240330212313416.png)
 
-------
-
-#### 测试生成的东西好不好用：
+#### 测试生成的东西好不好用
 
 - ##### 测试基础版：
 
-  > BaseCarMapperTest.java
+  > `BaseCarMapperTest.java`：
 
   ```java
   public class BaseCarMapperTest {
@@ -265,7 +262,7 @@
 
 - ##### 测试高级版：
 
-  > PlusCarMapperTest.java
+  > `PlusCarMapperTest.java`：
 
   ```java
   //高级版除了方法多了之外，pojo包下还多个CarExample类，它是封装where后面的查询条件的
@@ -294,24 +291,21 @@
   }
   ```
 
-  > 看下生成的sql语句：
+  > 看下生成的SQL语句：
 
   ```sql
   select id, car_num, brand, guide_price, produce_time, car_type from t_car WHERE ( car_type = ? and guide_price > ? ) or( car_type = ? and guide_price > ? )
   ```
 
-------
+## MyBatis中使用`PageHelper`分页插件
 
-### MyBatis中使用`PageHelper`分页插件（重要）
+我们正常写分页功能时，都是要向后端发送**页码（pageNum）**和**每页显示条数（pageSize）**这两个数据的。后端获取之后，将表中所有数据通过`limit`截取后返回。假设每页显示`pageSize`条，第`pageNum`页的数据应该怎么写`limit`来获取呢？可以这样：`startIndex = (pageNum - 1) * pageSize`
 
-> 我们正常写分页功能时，都是要向后端发送`页码`和`每页显示条数`这两个数据的。后端获取之后，将表中所有数据通过`limit`截取后返回。假设每页显示`pageSize`条，第`pageNum`页的数据应该怎么写`limit`来获取呢？可以这样：`startIndex = (pageNum - 1) * pageSize`
->
+获取数据不难，难的是获取分页相关的信息，此时可以借助`PageHelper`插件。
 
-###### 获取数据不难，难的是获取分页相关的数据比较难。此时可以借助`PageHelper`插件：
+PageHelper是别人写好的一个分页组件，可以在MyBatis中更方便的使用分页查询，使其不局限于用`limit`拼接SQL进行分页，且性能也很不错。使用时注意：**`Mapper.xml`中的SQL语句不要加`;`分号**，因为分页插件底层是通过，在原来SQL语句的基础上通过拼SQL来实现的。
 
-> PageHelper是别人写好的一个插件，可以在MyBatis中更方便的使用分页查询，不局限于用`limit`拼接进sql进行分页。并且它的性能也很不错。使用时注意：**Mapper中的sql语句不要加;分号**，因为分页插件底层是，在原来SQL语句的基础上通过拼SQL完成的。
-
-##### 使用步骤：
+使用PageHelper进行分页：
 
 1. 引入依赖：
 
@@ -323,7 +317,7 @@
    </dependency>
    ```
 
-2. 在mybatis-config.xml文件中开启分页过滤器：
+2. 在`mybatis-config.xml`文件中开启分页过滤器：
 
    ```xml
    <!-- 开启分页过滤器 -->
@@ -340,87 +334,94 @@
        SqlSession sqlSession = SqlSessionUtil.openSession();
        CarMapper mapper = sqlSession.getMapper(CarMapper.class);
    //一定在查之前开启分页
-       // 开启分页，最重要的就是这一步，参数是开始页码pageNum和每页记录条数pageSize，和mysql的limit一样
-       int pageNum = 2;
+       // 开启分页，最重要的就是这一步，参数是开始页码startPage和每页记录条数pageSize
+       int startPage = 2;
        int pageSize = 2;
-       PageHelper.startPage(pageNum, pageSize);
+       PageHelper.startPage(startPage, pageSize);
        // 执行查询语句
        List<Car> cars = mapper.selectByExample(null);
        // 最后要将结果封装成PageInfo分页信息对象，第2个参数是导航卡片数量
        PageInfo<Car> pageInfo = new PageInfo<>(cars, 3);
        System.out.println(pageInfo);
-   /*结果：
-       PageInfo{pageNum=2, pageSize=2, size=2, startRow=3, endRow=4, total=6, pages=3, 
+       sqlSession.close();
+   }
+   ```
+   
+   > 注意：一定在查询之前开启分页。参数是开始页码`startPage`和每页记录条数`pageSize`。
+   
+   分页信息对象：
+   
+   ```tex
+   PageInfo{pageNum=2, pageSize=2, size=2, startRow=3, endRow=4, total=6, pages=3, 
        list=Page{count=true, pageNum=2, pageSize=2, startRow=2, endRow=4, total=6, pages=3, 
        reasonable=false, pageSizeZero=false}[Car{id=3, carNum='1110', brand='红旗', 
        guidePrice=32.80, produceTime='2023-09-21', carType='燃油车'}, Car{id=6, carNum='1003', 
        brand='梅赛德斯奔驰', guidePrice=55.00, produceTime='2022-06-01', carType='燃油车'}], prePage=1, 
        nextPage=3, isFirstPage=false, isLastPage=false, hasPreviousPage=true, hasNextPage=true, 
        navigatePages=3, navigateFirstPage=1, navigateLastPage=3, navigatepageNums=[1, 2, 3]}
-   */
-       sqlSession.close();
-   }
    ```
-
+   
    ![image-20240330224344035](./assets/image-20240330224344035.png)
+   
+   此时我们就可以通过`PageInfo`的`get`方法来拿到所有我们所需要的分页信息了。
 
-   ###### 此时我们就可以通过PageInfo的get方法来拿到所有我们需要的信息了，将来这些东西我们也可以放在request请求域中去使用
+## MyBatis的注解式开发
 
-------
+Mybatis中也提供了注解式开发方式，采用注解可以减少Mapper文件中大量的SQL语句。
 
-### MyBatis的注解式开发
+当然，使用注解式开发的话，SQL语句是写在Java程序中的，这种方式也会给SQL语句的维护带来成本。
 
-> Mybatis中也提供了注解式开发方式，采用注解可以减少Mapper文件的内容。
->
-> 当然，使用注解式开发的话，sql语句是写在java程序中的，这种方式也会给sql语句的维护带来成本。
->
-> 官方是这么说的：
->
-> 使用注解来映射简单语句会使代码显得更加简洁，但对于稍微复杂一点的语句，Java 注解不仅力不从心，还会让你本就复杂的 SQL 语句更加混乱不堪。 因此，如果你需要做一些很复杂的操作，最好用 XML 来映射语句。
->
-> 使用注解编写复杂的SQL是这样的：
->
-> ![7B6EA744-14B7-4f41-94DC-AD005612A026](./assets/7B6EA744-14B7-4f41-94DC-AD005612A026.png)
->
-> 原则：**简单SQL使用注解，复杂SQL使用xml**
+官方是这么说的：
 
-###### 注解的使用方式：（要放在Mapper接口上，自己写的DAO实现类上不能用这些注解）
+*使用注解来映射简单语句会使代码显得更加简洁，但对于稍微复杂一点的语句，Java 注解不仅力不从心，还会让你本就复杂的 SQL 语句更加混乱不堪*。
 
-- ##### @Insert
+使用注解编写复杂的SQL是这样的：
 
-```java
-@Insert(value="insert into t_car values(null,#{carNum},#{brand},#{guidePrice},#{produceTime},#{carType})")
-int insert(Car car);
-```
+![7B6EA744-14B7-4f41-94DC-AD005612A026](./assets/7B6EA744-14B7-4f41-94DC-AD005612A026.png)
 
-- ##### @Delete
+因此，如果你需要做一些很复杂的操作，最好将SQL写在Mapper文件中。
 
-```java
-@Delete("delete from t_car where id = #{id}")
-int deleteById(Long id);
-```
+原则：**简单SQL使用注解，复杂SQL使用XML**。
 
-- ##### @Update
+注解的使用：
 
-```java
-@Update("update t_car set car_num=#{carNum},brand=#{brand},guide_price=#{guidePrice},produce_time=#{produceTime},car_type=#{carType} where id=#{id}")
-int update(Car car);
-```
+要将以下注解写到Mapper接口的方法上，Mapper实现类上不能用这些注解。
 
-- ##### @Select
+- `@Insert()`：
 
-```java
-@Select("select * from t_car where id = #{id}")
-@Results({
-    @Result(column = "id", property = "id", id = true),
-    @Result(column = "car_num", property = "carNum"),
-    @Result(column = "brand", property = "brand"),
-    @Result(column = "guide_price", property = "guidePrice"),
-    @Result(column = "produce_time", property = "produceTime"),
-    @Result(column = "car_type", property = "carType")
-})
-Car selectById(Long id);
-```
+  ```java
+  @Insert(value="insert into t_car values(null,#{carNum},#{brand},#{guidePrice},#{produceTime},#{carType})")
+  int insert(Car car);
+  ```
+
+- `@Delete()`：
+
+  ```java
+  @Delete("delete from t_car where id = #{id}")
+  int deleteById(Long id);
+  ```
+
+- `@Update()`：
+
+  ```java
+  @Update("update t_car set car_num=#{carNum},brand=#{brand},guide_price=#{guidePrice},produce_time=#{produceTime},car_type=#{carType} where id=#{id}")
+  int update(Car car);
+  ```
+
+- `@Select()`：
+
+  ```java
+  @Select("select * from t_car where id = #{id}")
+  @Results({
+      @Result(column = "id", property = "id", id = true),
+      @Result(column = "car_num", property = "carNum"),
+      @Result(column = "brand", property = "brand"),
+      @Result(column = "guide_price", property = "guidePrice"),
+      @Result(column = "produce_time", property = "produceTime"),
+      @Result(column = "car_type", property = "carType")
+  })
+  Car selectById(Long id);
+  ```
 
 ------
 

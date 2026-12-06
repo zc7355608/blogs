@@ -1,4 +1,4 @@
-### GoF之工厂模式
+## GoF之工厂模式（了解）
 
 ```txt
 ● 设计模式：一种可以被重复利用的解决方案。
@@ -36,293 +36,292 @@
     ■ 解释器模式
 ```
 
-- #### 工厂模式的三种形态：
+#### 工厂模式的三种形态
 
-  > ● **简单工厂模式**（Simple Factory）：它又叫**静态工厂方法模式**。不属于23种设计模式，只是工厂方法模式的一种特殊实现。
-  > ● **工厂方法模式**（Factory Method）：是23种设计模式之一。
-  > ● **抽象工厂模式**（Abstract Factory）：是23种设计模式之一。
+> **简单工厂模式**（Simple Factory）：又叫**静态工厂方法模式**。它不属于23种设计模式，只是工厂方法模式的一种特殊实现。
+> **工厂方法模式**（Factory Method）：23种设计模式之一。
+> **抽象工厂模式**（Abstract Factory）：23种设计模式之一。
 
-  - ##### 简单工厂模式：（这个很简单，就是将同类的pojo再进行了一层抽象，然后通过静态方法获取某个类对象）
+- ##### 简单工厂模式：
 
-    > 简单工厂模式的角色包括三个：
-    > 	● 抽象产品
-    > 	● 具体产品
-    > 	● 工厂类
+  这个很简单，就是将同类的JavaBean再进行了一层抽象，然后提供一个工厂类，通过工厂类的静态方法来获取它们。
 
-    > 抽象产品角色：（Weapon）
+  简单工厂模式的角色包括三个：
 
-    ```java
-    public abstract class Weapon {
-        /**
-         * 所有的武器都有攻击行为
-         */
-        public abstract void attack();
-    }
-    ```
+  - 抽象产品
+  - 具体产品
+  -  工厂类
 
-    > 具体产品角色：（Tank、Fighter）
+  > 抽象产品：（Weapon）
 
-    ```java
-    public class Tank extends Weapon{
-        @Override
-        public void attack() {
-            System.out.println("坦克开炮！");
-        }
-    }
-    ```
+  ```java
+  public abstract class Weapon {
+      /**
+       * 所有的武器都有攻击行为
+       */
+      public abstract void attack();
+  }
+  ```
 
-    ```java
-    public class Fighter extends Weapon{
-        @Override
-        public void attack() {
-            System.out.println("战斗机投下原子弹！");
-        }
-    }
-    ```
+  > 具体产品：（Tank、Fighter）
 
-    > 工厂类角色：（WeaponFactory）
+  ```java
+  public class Tank extends Weapon{
+      @Override
+      public void attack() {
+          System.out.println("坦克开炮！");
+      }
+  }
+  ```
 
-    ```java
-    public class WeaponFactory {
-        //从武器工厂WeaponFactory的静态方法中获取Weapon
-        public static Weapon get(String weaponType){
-            if (weaponType == null || weaponType.trim().length() == 0) {
-                return null;
-            }
-            Weapon weapon = null;
-            if ("TANK".equals(weaponType)) {
-                weapon = new Tank();
-            } else if ("FIGHTER".equals(weaponType)) {
-                weapon = new Fighter();
-            } else if ("DAGGER".equals(weaponType)) {
-                weapon = new Dagger();
-            } else {
-                throw new RuntimeException("不支持该武器！");
-            }
-            return weapon;
-        }
-    }
-    ```
+  ```java
+  public class Fighter extends Weapon{
+      @Override
+      public void attack() {
+          System.out.println("战斗机投下原子弹！");
+      }
+  }
+  ```
 
-    ```txt
-    简单工厂模式的优点：
-    ● 客户端程序不需要关心对象的创建细节，需要哪个对象时，只需要向工厂索要即可，初步实现了责任的分离。客户端只负责“消费”，工厂负责“生产”。生产和消费分离。
-    简单工厂模式的缺点：
-    ● 缺点1：工厂类集中了所有产品的创造逻辑，形成一个无所不知的全能类，有人把它叫做上帝类。显然工厂类非常关键，不能出问题，一旦出问题，整个系统瘫痪。
-    ● 缺点2：不符合OCP开闭原则，在进行系统扩展时，需要修改工厂类。
-    ```
+  > 工厂类：（WeaponFactory）
 
-    ###### *Spring中的BeanFactory就使用了简单工厂模式*
+  ```java
+  public class WeaponFactory {
+      //从武器工厂WeaponFactory的静态方法中获取Weapon
+      public static Weapon get(String weaponType){
+          if (weaponType == null || weaponType.trim().length() == 0) {
+              return null;
+          }
+          Weapon weapon = null;
+          if ("TANK".equals(weaponType)) {
+              weapon = new Tank();
+          } else if ("FIGHTER".equals(weaponType)) {
+              weapon = new Fighter();
+          } else if ("DAGGER".equals(weaponType)) {
+              weapon = new Dagger();
+          } else {
+              throw new RuntimeException("不支持该武器！");
+          }
+          return weapon;
+      }
+  }
+  ```
 
-  - ##### 工厂方法模式：(只是将上面工厂类WeaponFactory又进行了抽象)
+  简单工厂模式的优点：
 
-    > 工厂方法模式的角色包括：
-    > 	● 抽象产品角色
-    > 	● 具体产品角色
-    >
-    > ​	● 抽象工厂角色
-    >
-    > ​	● 具体工厂角色
+  - 客户端程序不需要关心对象的创建细节，需要哪个对象时，只需要向工厂索要即可，初步实现了责任的分离。客户端只负责“消费”，工厂负责“生产”。生产和消费分离。
 
-    > 产品层类似，将上面的WeaponFactory工厂类，变成了工厂抽象类。抽象工厂角色：（WeaponFactory）
+  简单工厂模式的缺点：
 
-    ```java
-    public abstract WeaponFactory {
-        Weapon get();
-    }
-    ```
+  1. 工厂类集中了所有产品的创造逻辑，形成一个无所不知的全能类，有人把它叫做上帝类。显然工厂类非常关键，不能出问题，一旦出问题，整个系统瘫痪。
+  2. 不符合OCP开闭原则，在进行系统扩展时，需要修改工厂类。
 
-    > 具体工厂角色：（FighterFactory、TankFactory）
+  Spring中的BeanFactory就使用了简单工厂模式。
 
-    ```java
-    public class FighterFactory extends WeaponFactory{
-        @Override
-        public Weapon get() {
-            return new Fighter();
-        }
-    }
-    ```
+- ##### 工厂方法模式：
 
-    ```java
-    public class TankFactory extends WeaponFactory{
-        @Override
-        public Weapon get() {
-            return new Tank();
-        }
-    }
-    ```
+  只是将上面工厂类WeaponFactory又进行了一层抽象。
 
-    > 测试程序：
+  工厂方法模式的角色包括：
 
-    ```java
-    public class Test {
-        @Test
-        public void test() {
-            //new不同的工厂对象，get方法拿到对象也不同
-            WeaponFactory factory = new GunFactory();
-            Weapon weapon = factory.get();
-            weapon.attack();
-    
-            WeaponFactory factory1 = new FighterFactory();
-            Weapon weapon1 = factory1.get();
-            weapon1.attack();
-        }
-    }
-    ```
+  - 抽象产品角色
+  - 具体产品角色
+  - 抽象工厂角色
+  - 具体工厂角色
 
-    *如果想扩展一个新的产品，只要新增一个产品类，再新增一个该产品对应的工厂即可*
+  > 产品层类似，不同点在于：将上面的WeaponFactory工厂类，变成了工厂抽象类。抽象工厂角色：（WeaponFactory）
 
-    ```txt
-    我们可以看到在进行功能扩展的时候，不需要修改之前的源代码，显然工厂方法模式符合OCP原则。
-    工厂方法模式的优点：
-    ● 一个调用者想创建一个对象，只要知道其名称就可以了。 
-    ● 扩展性高，如果想增加一个产品，只要扩展一个工厂类就可以。
-    ● 屏蔽产品的具体实现，调用者只关心产品的接口。
-    工厂方法模式的缺点：
-    ● 每次增加一个产品时，都需要增加一个具体类和对象实现工厂，使得系统中类的个数成倍增加，在一定程度上增加了系统的复杂度，同时也增加了系统具体类的依赖。这并不是什么好事。
-    ```
+  ```java
+  public abstract WeaponFactory {
+      Weapon get();
+  }
+  ```
 
-  - ##### 抽象工厂模式（了解）：
+  > 具体工厂角色：（FighterFactory、TankFactory）
 
-    > 抽象工厂模式相对于工厂方法模式的区别在于：工厂方法模式是针对一个产品系列的，而抽象工厂模式是针对多个产品系列的，就是将weaponFactory又进行了一层抽象而已。即工厂方法模式是一个产品系列一个工厂类，而抽象工厂模式是多个产品系列一个工厂类。
-    > 特点：抽象工厂模式是所有形态的工厂模式中最为抽象和最具一般性的一种形态。抽象工厂模式是指当有多个抽象角色时，使用的一种工厂模式。抽象工厂模式可以向客户端提供一个接口，使客户端在不必指定产品的具体的情况下，创建多个产品族中的产品对象。它有多个抽象产品类，每个抽象产品类可以派生出多个具体产品类，一个抽象工厂类，可以派生出多个具体工厂类，每个具体工厂类可以创建多个具体产品类的实例。每一个模式都是针对一定问题的解决方案，工厂方法模式针对的是一个产品等级结构；而抽象工厂模式针对的是多个产品等级结果。
-    > 抽象工厂中也是包含4个角色：
-    >
-    > ​	● 抽象产品角色
-    >
-    > ​	● 具体产品角色
-    >
-    > ​	● 抽象工厂角色
-    >
-    > ​	● 具体工厂角色
+  ```java
+  public class FighterFactory extends WeaponFactory{
+      @Override
+      public Weapon get() {
+          return new Fighter();
+      }
+  }
+  ```
 
-    *新添加了水果产品族：*
-    
-    ```java
-    public abstract class Fruit {
-        //所有果实都有一个成熟周期
-        public abstract void ripeCycle();
-    }
-    ```
-    
-    ```java
-    public class Orange extends Fruit{
-        @Override
-        public void ripeCycle() {
-            System.out.println("橘子的成熟周期是10个月");
-        }
-    }
-    ```
-    
-    ```java
-    public class Apple extends Fruit{
-        @Override
-        public void ripeCycle() {
-            System.out.println("苹果的成熟周期是8个月");
-        }
-    }
-    ```
+  ```java
+  public class TankFactory extends WeaponFactory{
+      @Override
+      public Weapon get() {
+          return new Tank();
+      }
+  }
+  ```
 
-    > 抽象工厂角色：（AbstractFactory）
-    
-    ```java
-    public abstract class AbstractFactory {
-        public abstract Weapon getWeapon(String type);
-        public abstract Fruit getFruit(String type);
-    }
-    ```
+  > 测试程序：
 
-    > 具体工厂角色：（WeaponFactory、FruitFactory）
-    
-    ```java
-    public class WeaponFactory extends AbstractFactory{
-    
-        public Weapon getWeapon(String type){
-            if (type == null || type.trim().length() == 0) {
-                return null;
-            }
-            if ("Gun".equals(type)) {
-                return new Gun();
-            } else if ("Dagger".equals(type)) {
-                return new Dagger();
-            } else {
-                throw new RuntimeException("无法生产该武器");
-            }
-        }
-    
-        @Override
-        public Fruit getFruit(String type) {
-            return null;
-        }
-    }
-    ```
-    
-    ```java
-    public class FruitFactory extends AbstractFactory{
-        @Override
-        public Weapon getWeapon(String type) {
-            return null;
-        }
-    
-        public Fruit getFruit(String type){
-            if (type == null || type.trim().length() == 0) {
-                return null;
-            }
-            if ("Orange".equals(type)) {
-                return new Orange();
-            } else if ("Apple".equals(type)) {
-                return new Apple();
-            } else {
-                throw new RuntimeException("我家果园不产这种水果");
-            }
-        }
-    }
-    ```
+  ```java
+  public class Test {
+      @Test
+      public void test() {
+          //new不同的工厂对象，get方法拿到对象也不同
+          WeaponFactory factory = new GunFactory();
+          Weapon weapon = factory.get();
+          weapon.attack();
+  
+          WeaponFactory factory1 = new FighterFactory();
+          Weapon weapon1 = factory1.get();
+          weapon1.attack();
+      }
+  }
+  ```
 
-    > 测试代码：
-    
-    ```java
-    public class Test {
-        @Test
-        public void test() {
-            // 客户端调用方法时只面向AbstractFactory调用方法。
-            AbstractFactory factory = new WeaponFactory(); // 注意：这里的new WeaponFactory()可以采用 简单工厂模式 进行隐藏。
-            Weapon gun = factory.getWeapon("Gun");
-            Weapon dagger = factory.getWeapon("Dagger");
-    
-            gun.attack();
-            dagger.attack();
-    
-            AbstractFactory factory1 = new FruitFactory(); // 注意：这里的new FruitFactory()可以采用 简单工厂模式 进行隐藏。
-            Fruit orange = factory1.getFruit("Orange");
-            Fruit apple = factory1.getFruit("Apple");
-    
-            orange.ripeCycle();
-            apple.ripeCycle();
-        }
-    }
-    ```
-    
-    ```txt
-    抽象工厂模式的优缺点：
-    ● 优点：当一个产品族中的多个对象被设计成一起工作时，它能保证客户端始终只使用同一个产品族中的对象。
-    ● 缺点：产品族扩展非常困难，要增加一个系列的某一产品，既要在AbstractFactory里加代码，又要在具体的里面加代码。
-    ```
+  如果想扩展一个新的产品，只要新增一个产品类，再新增一个该产品对应的工厂即可。
 
-------
+  我们可以看到在进行功能扩展的时候，不需要修改之前的源代码，显然工厂方法模式符合OCP原则。
+  工厂方法模式的优点：
 
-### Bean的实例化方式
+  - 一个调用者想创建一个对象，只要知道其名称就可以了。 
+  - 扩展性高，如果想增加一个产品，只要扩展一个工厂类就可以。
+  - 屏蔽产品的具体实现，调用者只关心产品的接口。
 
-> Spring为Bean提供了多种实例化方式，即为Bean对象的创建提供了多种方案，这样更加灵活。通常包括4种方式：
->
-> - （默认）通过无参构造实例化。（要求必须存在无参构造器）
-> - 通过<bean>标签的`factory-method`属性，简单工厂模式实例化
-> - 通过<bean>标签的`factory-bean`和`factory-method`属性，工厂方法模式实例化
+  工厂方法模式的缺点：
+
+  - 每次增加一个产品时，都需要增加一个具体类和对象实现工厂，使得系统中类的个数成倍增加，在一定程度上增加了系统的复杂度，同时也增加了系统具体类的依赖。这并不是什么好事。
+
+- ##### 抽象工厂模式（了解）：
+
+  抽象工厂模式相对于工厂方法模式的区别在于：工厂方法模式是针对一个产品系列的，而抽象工厂模式是针对多个产品系列的，就是将WeaponFactory又进行了一层抽象而已。即工厂方法模式是一个产品系列一个工厂类，而抽象工厂模式是多个产品系列一个工厂类。
+  特点：抽象工厂模式是所有形态的工厂模式中最为抽象和最具一般性的一种形态。抽象工厂模式是指当有多个抽象角色时，使用的一种工厂模式。抽象工厂模式可以向客户端提供一个接口，使客户端在不必指定产品的具体的情况下，创建多个产品族中的产品对象。它有多个抽象产品类，每个抽象产品类可以派生出多个具体产品类，一个抽象工厂类，可以派生出多个具体工厂类，每个具体工厂类可以创建多个具体产品类的实例。每一个模式都是针对一定问题的解决方案，工厂方法模式针对的是一个产品等级结构；而抽象工厂模式针对的是多个产品等级结果。
+  抽象工厂模式中也是4个角色：
+  
+  - 抽象产品角色
+  - 具体产品角色
+  - 抽象工厂角色
+  - 具体工厂角色
+  
+  新添加了水果产品族：
+  
+  ```java
+  public abstract class Fruit {
+      //所有果实都有一个成熟周期
+      public abstract void ripeCycle();
+  }
+  ```
+  
+  ```java
+  public class Orange extends Fruit{
+      @Override
+      public void ripeCycle() {
+          System.out.println("橘子的成熟周期是10个月");
+      }
+  }
+  ```
+  
+  ```java
+  public class Apple extends Fruit{
+      @Override
+      public void ripeCycle() {
+          System.out.println("苹果的成熟周期是8个月");
+      }
+  }
+  ```
+  
+  > 抽象工厂角色：（AbstractFactory）
+  
+  ```java
+  public abstract class AbstractFactory {
+      public abstract Weapon getWeapon(String type);
+      public abstract Fruit getFruit(String type);
+  }
+  ```
+  
+  > 具体工厂角色：（WeaponFactory、FruitFactory）
+  
+  ```java
+  public class WeaponFactory extends AbstractFactory{
+      public Weapon getWeapon(String type){
+          if (type == null || type.trim().length() == 0) {
+              return null;
+          }
+          if ("Gun".equals(type)) {
+              return new Gun();
+          } else if ("Dagger".equals(type)) {
+              return new Dagger();
+          } else {
+              throw new RuntimeException("无法生产该武器");
+          }
+      }
+  
+      @Override
+      public Fruit getFruit(String type) {
+          return null;
+      }
+  }
+  ```
+  
+  ```java
+  public class FruitFactory extends AbstractFactory{
+      @Override
+      public Weapon getWeapon(String type) {
+          return null;
+      }
+  
+      public Fruit getFruit(String type){
+          if (type == null || type.trim().length() == 0) {
+              return null;
+          }
+          if ("Orange".equals(type)) {
+              return new Orange();
+          } else if ("Apple".equals(type)) {
+              return new Apple();
+          } else {
+              throw new RuntimeException("我家果园不产这种水果");
+          }
+      }
+  }
+  ```
+  
+  > 测试代码：
+  
+  ```java
+  public class Test {
+      @Test
+      public void test() {
+          // 客户端调用方法时只面向AbstractFactory调用方法。
+          AbstractFactory factory = new WeaponFactory(); // 注意：这里的new WeaponFactory()可以采用 简单工厂模式 进行隐藏。
+          Weapon gun = factory.getWeapon("Gun");
+          Weapon dagger = factory.getWeapon("Dagger");
+  
+          gun.attack();
+          dagger.attack();
+  
+          AbstractFactory factory1 = new FruitFactory(); // 注意：这里的new FruitFactory()可以采用 简单工厂模式 进行隐藏。
+          Fruit orange = factory1.getFruit("Orange");
+          Fruit apple = factory1.getFruit("Apple");
+  
+          orange.ripeCycle();
+          apple.ripeCycle();
+      }
+  }
+  ```
+  
+  抽象工厂模式的优缺点：
+  优点：当一个产品族中的多个对象被设计成一起工作时，它能保证客户端始终只使用同一个产品族中的对象。
+  缺点：产品族扩展非常困难，要增加一个系列的某一产品，既要在AbstractFactory里加代码，又要在具体的里面加代码。
+
+## Bean的实例化方式
+
+Spring为JavaBean对象提供了多种实例化方式：
+
+> - 通过`<bean>`标签的`factory-method`属性，简单工厂模式实例化
+> - 通过`<bean>`标签的`factory-bean`和`factory-method`属性，工厂方法模式实例化
 > - 通过Spring提供的`FactoryBean`接口实例化，本质也是工厂方法模式实例化
 
-- ##### 通过构造方法实例化：
+- ##### 通过构造方法实例化（默认）：
 
-  我们之前一直使用的就是这种方式。默认情况下，spring上下文对象（spring容器）会调用Bean的无参数构造方法来实例化对象。
+  默认情况下，Spring上下文（ApplicationContext）对象会调用JavaBean类中的构造方法来进行类的实例化。该方式要求必须存在（有参或无参）构造器，我们之前一直使用的就是这种方式。
+
+  如果是构造注入，则调用有参构造器；如果是set注入，则调用无参构造器。
 
 - ##### 通过简单工厂模式实例化：
 
@@ -403,7 +402,7 @@
   > 这种方式和上面那种本质上是一回事，就是通过上方factory-bean实例化的方式演变过来的，它也会先创建factory-bean对象，通过调用该对象的实例方法来创建一个bean；
   > 而且在Spring框架中，FactoryBean对象的生命周期与普通的Bean是一样的。实例化完毕bean后，这个FactoryBean不会被销毁，而是会一直存在于Spring容器中，直到Spring容器被关闭。
 
-- ##### BeanFactory和FactoryBean的区别：
+- ##### `BeanFactory`和`FactoryBean`的区别：
 
   - **FactoryBean**在Spring中是一个接口，被称为“工厂Bean”。“工厂Bean”是一种特殊的Bean类，所有的“工厂Bean”都是用来协助Spring框架来创建对应的Bean对象的。在Spring中的Bean可以分为两类，一类是普通bean一类是工厂bean。
   - **BeanFactory**是spring容器的顶级接口，叫做“Bean工厂”。在spring容器中，Bean工厂负责创建和管理存放Bean对象。
@@ -458,9 +457,7 @@
   </bean>
   ```
 
-------
-
-### Bean的生命周期
+## Bean的生命周期
 
 - ##### 什么是Bean的生命周期：
 
@@ -637,8 +634,6 @@
 
 ![image-20240401155751749](./assets/image-20240401155751749.png)
 
-------
-
 - ##### Bean的作用域不同，管理方式不同：
 
   > Spring是根据Bean的作用域scope属性的值，来选择对bean的管理方式。
@@ -667,10 +662,7 @@
   }
   ```
 
-
-------
-
-### Bean的循环依赖问题
+## Bean的循环依赖问题
 
 > 什么是**Bean的循环依赖**：A对象中有B属性。B对象中有A属性。这就是循环依赖。我依赖你，你也依赖我。比如：丈夫类Husband，妻子类Wife。Husband中有Wife的引用。Wife中有Husband的引用。
 
