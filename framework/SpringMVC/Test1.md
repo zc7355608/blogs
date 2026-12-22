@@ -28,70 +28,72 @@
 
 # Spring MVC
 
-### 概念
+## 概念
 
-1. ##### 什么是Spring MVC：
+#### 什么是Spring MVC
 
-   > - Spring MVC也叫Spring Web MVC，是一个实现了MVC架构模式的Web框架，底层基于Servlet实现，是Spring Web子项目的一个模块（Spring3.0之后发布），是专门做WEB开发的，是Servlet的一个升级。
-   > - Spring MVC是基于MVC模式开发的框架，主要用来优化Controller层的。它将数据和视图分离开来，由控制器来统一调度。
-   > - 由于Spring MVC是Spring家族的一员，所以它同同样具备IOC和AOP的功能。
+Spring MVC也叫Spring Web MVC，是一个实现了MVC架构模式的Web框架，底层基于Servlet，是Spring Web子项目的其中一个模块。Spring MVC在Spring3.0之后发布，它是专门做WEB开发的，是对Servlet的一个封装。
 
-2. ##### 什么是MVC：
+Spring MVC是基于MVC模式开发的框架，主要用来优化Controller控制器层的。它将系统中的数据和视图分离开来，由控制器层统一调度。
 
-   > 它是一种开发模式，它是模型视图控制器的简称。所有的WEB应用基本都是基于MVC模式开发。其中：
-   >
-   > - M：模型层，包含实体类，业务逻辑层，数据访问层
-   > - V：视图层，html、javaScript、vue等都是视图层，用来展示数据
-   > - C：控制器，它是用来接收客户端的请求，并返回响应到客户端的组件，Servlet就是组件
-   >
-   > ![image.png](https://cdn.nlark.com/yuque/0/2024/png/21376908/1710142469881-5dee11e1-80e8-4cbc-8f0c-726d4e42bbfa.png?x-oss-process=image%2Fformat%2Cwebp)
+由于Spring MVC是Spring家族的一员，所以它同样具备IoC和AOP的特点。
 
-3. ##### Spring MVC框架的特点：
+#### 什么是MVC
 
-   > 1.  轻量级：相对于其他Web框架，Spring MVC框架比较小巧轻便。（只有几个几百KB左右的Jar包文件）
-   >
-   > 2.  模块化：请求处理过程被分成多个模块，以模块化的方式进行处理。
-   >
-   >    - 控制器模块：Controller
-   >
-   >    - 业务逻辑模块：Model
-   >
-   >    - 视图模块：View
-   >
-   > 3.  依赖注入：Spring MVC框架利用Spring框架的依赖注入功能实现对象的管理，实现松散耦合。
-   >
-   > 4.  易于扩展：提供了很多口子，允许开发者根据需要插入自己的代码，以扩展实现应用程序的特殊需求。
-   >
-   >    - Spring MVC框架允许开发人员通过自定义模块和组件来扩展和增强框架的功能。
-   >
-   >    - Spring MVC框架与其他Spring框架及第三方框架集成得非常紧密，这使得开发人员可以非常方便地集成其他框架，以获得更好的功能。
-   >
-   > 5.  易于测试：支持单元测试框架，提高代码质量和可维护性。（对SpringMVC中的Controller测试时，不需要依靠Web服务器）
-   >
-   > 6.  自动化配置：提供自动化配置，减少配置细节。
-   >
-   > 7.  Spring MVC框架基于约定大于配置的原则，对常用的配置约定进行自动化配置。
-   >
-   > 8.  灵活性：Spring MVC框架支持多种视图技术，如JSP、FreeMarker、Thymeleaf等，针对不同的视图配置不同的视图解析器即可。
+MVC是一种开发模式，它是模型视图控制器的简称。所有的WEB应用基本都是基于MVC模式开发。其中：
 
-4. ##### Spring MVC帮我们做了什么，与纯粹的Servlet开发有什么区别：
+- M：模型层，包含实体类，业务逻辑层，数据访问层
+- V：视图层，html、javaScript、vue等都是视图层，用来展示数据
+- C：控制器，它是用来接收客户端的请求，并响应给客户端数据和视图。Servlet就是典型的控制器
 
-   > 1.  入口控制：Spring MVC框架通过`DispatcherServlet`作为入口控制器，负责接收请求和分发请求。而在Servlet开发中，需要自己编写大量Servlet类，并在web.xml中进行配置，才能接受和处理请求。
-   > 2. xxxxxxxxxx <!-- 日期格式化 --><p th:text="${#dates.format(user.birth,'yyyy-MM-dd HH:mm')}"></p>html
-   > 3.  IoC容器：Spring MVC框架通过IoC容器管理对象，只需要在配置文件中进行相应的配置即可获取实例对象，而在Servlet开发中需要手动创建对象实例。
-   > 4.  统一处理请求：Spring MVC框架提供了**拦截器**、**异常处理器**等统一处理请求的机制，并且可以灵活地配置这些处理器。而在Servlet开发中，需要自行编写过滤器、异常处理器等，增加了代码的复杂度和开发难度。
-   > 5.  视图解析：Spring MVC框架提供了多种视图模板，如JSP、FreeMarker、Thymeleaf、Velocity等，并且支持国际化、主题等特性。而在Servlet开发中需要手动处理视图层，增加了代码的复杂度。
+![image.png](https://cdn.nlark.com/yuque/0/2024/png/21376908/1710142469881-5dee11e1-80e8-4cbc-8f0c-726d4e42bbfa.png?x-oss-process=image%2Fformat%2Cwebp)
 
-   > 总之，与Servlet开发相比，Spring MVC框架可以帮我们节省很多时间和精力，减少代码的复杂度，更加专注于业务开发。同时，也提供了更多的功能和扩展性，可以更好地满足企业级应用的开发需求。
+#### Spring MVC框架的特点
 
-5. ##### Spring MVC执行流程：
+1.  轻量级：相对于其他Web框架，Spring MVC框架比较小巧轻便。（只有几个几百KB左右的Jar包文件）
 
-   > Spring MVC是Spring框架的一员，而Spring是一个容器，所以Spring MVC同样也可以创建对象，然后放在它专属的Spring MVC容器中。Spring MVC容器中是专门放Controller对象的。我们要做的就是使用`@Controller`注解标注控制器类，将该对象放入Spring MVC的容器中，将Controller对象当作Servlet使用，由这个Controller对象接收用户的请求并显示处理结果。实际上这个Controller对象就是一个普通的类而已，是Spring MVC框架赋予了它一些额外的功能。
-   >
-   > JavaWeb开发底层都是Servlet在处理的请求。同样，Spring MVC中有一个处理请求的核心Servlet对象`DispatcherServlet`中央调度器，它来负责接收用户所有的请求，再由它统一将请求转发给MVC容器中的普通Controller对象，由Controller对象去处理请求，最终返回给`DispatcherServlet`这里做出响应。
+2.  模块化：请求处理过程被分成多个模块，以模块化的方式进行处理。
+
+   - 控制器模块：Controller
+
+   - 业务逻辑模块：Model
+
+   - 视图模块：View
+
+3.  依赖注入：Spring MVC框架利用Spring框架的依赖注入功能实现对象的管理，实现松散耦合。
+
+4.  易于扩展：提供了很多口子，允许开发者根据需要插入自己的代码，以扩展实现应用程序的特殊需求。
+
+   - Spring MVC框架允许开发人员通过自定义模块和组件来扩展和增强框架的功能。
+
+   - Spring MVC框架与其他Spring框架及第三方框架集成得非常紧密，这使得开发人员可以非常方便地集成其他框架，以获得更好的功能。
+
+5.  易于测试：支持单元测试框架，提高代码质量和可维护性。（对SpringMVC中的Controller测试时，不需要依靠Web服务器）
+
+6.  自动化配置：提供自动化配置，减少配置细节。
+
+7.  Spring MVC框架基于约定大于配置的原则，对常用的配置约定进行自动化配置。
+
+8.  灵活性：Spring MVC框架支持多种视图技术，如JSP、FreeMarker、Thymeleaf等，针对不同的视图配置不同的视图解析器即可。
+
+#### Spring MVC帮我们做了什么，与纯粹的Servlet开发有什么区别？
+
+> 1.  入口控制：Spring MVC框架通过`DispatcherServlet`作为入口控制器，负责接收请求和分发请求。而在Servlet开发中，需要自己编写大量Servlet类，并在web.xml中进行配置，才能接受和处理请求。
+> 2. xxxxxxxxxx <!-- 日期格式化 --><p th:text="${#dates.format(user.birth,'yyyy-MM-dd HH:mm')}"></p>html
+> 3.  IoC容器：Spring MVC框架通过IoC容器管理对象，只需要在配置文件中进行相应的配置即可获取实例对象，而在Servlet开发中需要手动创建对象实例。
+> 4.  统一处理请求：Spring MVC框架提供了**拦截器**、**异常处理器**等统一处理请求的机制，并且可以灵活地配置这些处理器。而在Servlet开发中，需要自行编写过滤器、异常处理器等，增加了代码的复杂度和开发难度。
+> 5.  视图解析：Spring MVC框架提供了多种视图模板，如JSP、FreeMarker、Thymeleaf、Velocity等，并且支持国际化、主题等特性。而在Servlet开发中需要手动处理视图层，增加了代码的复杂度。
+
+> 总之，与Servlet开发相比，Spring MVC框架可以帮我们节省很多时间和精力，减少代码的复杂度，更加专注于业务开发。同时，也提供了更多的功能和扩展性，可以更好地满足企业级应用的开发需求。
+
+Spring MVC的执行流程：
+
+> Spring MVC是Spring框架的一员，而Spring是一个容器，所以Spring MVC同样也可以创建对象，然后放在它专属的Spring MVC容器中。Spring MVC容器中是专门放Controller对象的。我们要做的就是使用`@Controller`注解标注控制器类，将该对象放入Spring MVC的容器中，将Controller对象当作Servlet使用，由这个Controller对象接收用户的请求并显示处理结果。实际上这个Controller对象就是一个普通的类而已，是Spring MVC框架赋予了它一些额外的功能。
+>
+> JavaWeb开发底层都是Servlet在处理的请求。同样，Spring MVC中有一个处理请求的核心Servlet对象`DispatcherServlet`中央调度器，它来负责接收用户所有的请求，再由它统一将请求转发给MVC容器中的普通Controller对象，由Controller对象去处理请求，最终返回给`DispatcherServlet`这里做出响应。
 
 
-### Spring MVC的第一个程序
+## Spring MVC的第一个程序
 
 1. 新建maven项目，选择web模板。将各层的包建好，并添加Spring MVC的依赖（6.0.18，此时Spring的依赖也有了），添加Servlet的依赖（6.0.0），Junit5依赖：
 
@@ -1288,7 +1290,7 @@ public class UserController {
   >           // 创建 Spring 应用程序上下文
   >           AnnotationConfigWebApplicationContext springContext = new AnnotationConfigWebApplicationContext();
   >           springContext.register(SpringConfig.class);
-  >   
+  >     
   >           // 配置 Spring MVC 的中央调度器 DispatcherServlet
   >           AnnotationConfigWebApplicationContext mvcContext = new AnnotationConfigWebApplicationContext();
   >           //让SpringMVC容器拿到ServletContext对象
@@ -1297,7 +1299,7 @@ public class UserController {
   >           ServletRegistration.Dynamic servlet = servletContext.addServlet("dispatcherServlet", new DispatcherServlet(mvcContext));
   >           servlet.setLoadOnStartup(1);
   >           servlet.addMapping("/");
-  >   
+  >     
   >           // 配置字符编码过滤器
   >           FilterRegistration.Dynamic filter = servletContext.addFilter("characterEncodingFilter", CharacterEncodingFilter.class);
   >           filter.setInitParameter("encoding", "UTF-8");

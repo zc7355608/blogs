@@ -6,7 +6,7 @@
 #{name,javaType=String,jdbcType=VARCHAR}
 ```
 
-表示`name`参数的Java类型为`String`，对应SQL的类型是`varchar`。这里指定的类型、包括SQL标签中的`parameterType`属性，都是用来帮助Mybatis对参数进行类型推断的。大多数情况下这些配置可以省略，因为Mybatis它有强大的自动类型推断机制，所以了解即可。
+表示`name`参数的Java类型为`String`，对应SQL的类型是`varchar`。这里指定的类型、包括SQL标签中的`parameterType`属性，都是用来帮助Mybatis对参数进行类型推断的。大多数情况下它们都可以省略，因为Mybatis它有强大的自动类型推断机制，所以了解即可。
 
 我们之前只讲了Mapper文件的占位符`#{}`里面，可以传POJO对象或者Map集合，接下来我们看下还可以传哪些类型的参数。
 
@@ -41,13 +41,13 @@ import org.apache.ibatis.annotations.Param;
 List<Student> selectByNameAndAge(@Param(value="name") String name, @Param("age") int age);
 ```
 
-> 注意：如果形参是**单个**数组或List集合，Mybatis的`getMapper`会自动将其封装为只有一个元素的Map，可以用`#{array}`或`#{list}`来取这个数组或List集合。不过建议手动加`@Param()`注解指定数组或List集合在Map中的键名。
+> 注意：如果形参是**单个**数组或List集合，Mybatis的`getMapper()`会自动将其封装为只有一个元素的Map，可以用`#{array}`或`#{list}`来取这个数组或List集合。不过建议手动加`@Param()`注解指定数组或List集合在Map中的键名。
 
 ## MyBatis中的结果集
 
-我们之前用`sqlSession`的`selectOne()`查询单条数据时，返回结果用的POJO类来接收。但如果没有合适的POJO类，也可以**用`Map<String, Object>`集合来接收单条数据**，字段名作Map的key（必须是`String`），值做Map的value。一个Map对应一条查询结果。
+我们之前用`sqlSession`的`selectOne()`查询单条数据时，返回结果用POJO类来接收的；用`sqlSession`的`selectList()`查询多条数据时，返回结果用`List<>`来接收的。
 
-如果有多条数据，`sqlSession`的`selectList()`可以用`List<Map>`来接收。
+但如果没有合适的POJO类，也可以**用`Map<String, Object>`集合来接收单条数据**，字段名作Map的key（必须是`String`），值做Map的value。一个Map对应一条查询结果。对应的，如果有多条数据，`sqlSession`对象的`selectList()`返回的结果也可以用`List<Map>`来接收。
 
 当我们用`List<Map>`来接收多条数据时，有时候取数据不太方便。此时也可以用大`Map<K, Map>`接收数据，key是数据的描述信息，Map是数据。通常我们会将查询结果的主键当作大Map的key，例如：
 
@@ -57,7 +57,7 @@ List<Student> selectByNameAndAge(@Param(value="name") String name, @Param("age")
 Map<Integer, Map<String, Object>> selectAllRetMap();
 ```
 
-并且可以用`@MapKey("id")`注解来指定使用结果集中某个列字段的值来作为Map的key。
+并且可以在接口上用`@MapKey("id")`注解来指定使用结果集中某个列字段的值来作为Map的key。
 
 还有一个问题是，我们之前查询时发现，POJO类属性名和结果集的字段名对不上，还必须要用`as`起别名，现在有更好的方式：
 

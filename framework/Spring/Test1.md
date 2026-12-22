@@ -272,15 +272,15 @@ private UserService userService = new UserServiceImpl();
    </project>
    ```
 
-   > 当加入spring-context的依赖之后，会关联引入其他依赖：
+   > 当加入`spring-context`的依赖之后，会关联引入其他依赖：
    >
    > <img src="./assets/image-20261123234222933.png" alt="image-20261123234222933" style="zoom:50%;" />
    >
-   > - spring aop：面向切面编程
-   > - spring beans：IoC核心（所有spring模块都要用到）
-   > - spring core：spring的核心工具包（所有spring模块都要用到）
-   > - spring jcl：spring的日志包
-   > - spring expression：spring表达式
+   > - `spring-aop`：面向切面编程
+   > - `spring-beans`：IoC核心（所有Spring模块都要用到）
+   > - `spring-core`：Spring的核心工具包（所有Spring模块都要用到）
+   > - `spring-jcl`：Spring的日志包
+   > - `spring-expression`：Spring表达式
 
 3. 编写一个Bean类`User.java`，里面写个无参构造输出一句话，用来测试：
 
@@ -510,7 +510,7 @@ private UserService userService = new UserServiceImpl();
   
   set注入需要在`<bean>`标签中使用`<property>`标签，通过标签的`name`指定属性名，通过`ref`指定要注入的JavaBean的`id`。
   
-  `<property>`标签的`ref`属性可以换成`<ref>`子标签，用`<ref>`标签的`bean`属性来指定要注入的JavaBean的`id`。不过这种方式太麻烦，了解即可。
+  `<property>`标签的`ref`属性也可以换成`<ref>`子标签，用`<ref>`标签的`bean`属性来指定要注入的JavaBean的`id`。
   
   注意：set注入是分为2步的，先创建该实例，然后再通过`setter`给属性赋值。
   
@@ -572,7 +572,7 @@ private UserService userService = new UserServiceImpl();
 
 在Spring中，定义在 `<property>` 或 `<constructor-arg>` 标签内部的 `<bean>` 被称为**内部Bean（Inner Bean）**。
 
-注意：内部的`<bean>`标签不能再写`id`属性了，因为它是一个内部Bean，不能被外部其他的对象再引用了。（虽然加了不报错，但是`id`没用）
+注意：内部的`<bean>`标签不能再写`id`属性了，因为它是一个内部Bean，不能被外部其他的对象再引用了。（虽然加了`id`不报错，但是没用）
 
 ##### 级联属性赋值（了解）
 
@@ -617,7 +617,7 @@ private UserService userService = new UserServiceImpl();
   Spring中可以识别的简单类型包括：
 
   - 基本数据类型以及他们对应的包装类
-  - `CharSequence`及其子类，包括`String`
+  - `String`或其他的`CharSequence`子类
   - `Number`及其子类
   - `Date`及其子类
   - `Enum`及其子类
@@ -628,9 +628,110 @@ private UserService userService = new UserServiceImpl();
   - `Class`
   - 另外还包括以上类型对应的数组类型
 
-  但是要注意了：上面的有些虽然是简单类型，比如`Date`，但如果把`Date`当做简单类型的话，`value`属性的值必须是一个合法格式的日期字符串，格式必须符合`Date`的`toString()`方法格式。显然这样写起来很麻烦。因此，如果我们将一个这样格式的日期字符串`"2010-10-11"`给`value`，Spring是无法直接赋值给`Date`类型的属性的。
+  接下来，我们编写一个程序，把所有的简单类型全部测试一遍。
 
-  还有`URL`类型。Spring6之后，当注入的是`URL`类型，那么这个`url`字符串是会进行有效性检查的。如果是一个存在的`url`，那就没问题；如果不存在则直接报错。
+  编写一个类`A`：
+
+  ```java
+  package com.powernode.spring6.beans;
+  
+  import java.net.URI;
+  import java.net.URL;
+  import java.time.LocalDate;
+  import java.util.Date;
+  import java.util.Locale;
+  
+  public class A {
+      private byte b;
+      private short s;
+      private int i;
+      private long l;
+      private float f;
+      private double d;
+      private boolean flag;
+      private char c;
+  
+      private Byte b1;
+      private Short s1;
+      private Integer i1;
+      private Long l1;
+      private Float f1;
+      private Double d1;
+      private Boolean flag1;
+      private Character c1;
+  
+      private String str;
+  
+      private Date date;
+  
+      private Season season;
+  
+      private URI uri;
+  
+      private URL url;
+  
+      private LocalDate localDate;
+  
+      private Locale locale;
+  
+      private Class clazz;
+      
+      // 生成setter方法
+      // 生成toString方法
+  }
+  
+  enum Season {
+      SPRING, SUMMER, AUTUMN, WINTER
+  }
+  ```
+
+  XML中配置Bean：
+
+  ```xml
+  <?xml version="1.0" encoding="UTF-8"?>
+  <beans xmlns="http://www.springframework.org/schema/beans"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+  
+      <bean id="a" class="com.powernode.spring6.beans.A">
+          <property name="b" value="1"/>
+          <property name="s" value="1"/>
+          <property name="i" value="1"/>
+          <property name="l" value="1"/>
+          <property name="f" value="1"/>
+          <property name="d" value="1"/>
+          <property name="flag" value="false"/>
+  
+          <property name="c" value="a"/>
+          <property name="b1" value="2"/>
+          <property name="s1" value="2"/>
+          <property name="i1" value="2"/>
+          <property name="l1" value="2"/>
+          <property name="f1" value="2"/>
+          <property name="d1" value="2"/>
+          <property name="flag1" value="true"/>
+          <property name="c1" value="a"/>
+  
+          <property name="str" value="zhangsan"/>
+          <!--注意：value后面的日期字符串格式不能随便写，必须是Date对象toString()方法执行的结果。-->
+          <!--如果想使用其他格式的日期字符串，就需要进行特殊处理了。具体怎么处理，可以看后面的课程！！！！-->
+          <property name="date" value="Fri Sep 30 15:26:38 CST 2022"/>
+          <property name="season" value="WINTER"/>
+          <property name="uri" value="/save.do"/>
+          <!--spring6之后，会自动检查url是否有效，如果无效会报错。-->
+          <property name="url" value="http://www.baidu.com"/>
+          <property name="localDate" value="EPOCH"/>
+          <!--java.util.Locale 主要在软件的本地化时使用。它本身没有什么功能，更多的是作为一个参数辅助其他方法完成输出的本地化。-->
+          <property name="locale" value="CHINESE"/>
+          <property name="clazz" value="java.lang.String"/>
+      </bean>
+  </beans>
+  ```
+
+  需要注意的是：
+
+  - 上面的有些虽然是简单类型，比如`Date`，但如果把`Date`当做简单类型的话，`value`属性的值必须是一个合法格式的日期字符串，格式必须符合`Date`的`toString()`方法格式。显然这样写起来很麻烦。因此，如果我们将一个这样格式的日期字符串`"2010-10-11"`给`value`，Spring是无法直接赋值给`Date`类型的属性的。
+  - 还有`URL`类型。Spring6之后，当注入的是`URL`类型，那么这个`url`字符串是会进行有效性检查的。如果是一个存在的`url`，那就没问题；如果不存在则直接报错。
 
   正因如此，有时简单类型我们也会用`ref`、将它当作复杂类型来进行注入。例如：给`User`对象的`birth`属性赋`Date`类型值。
 
@@ -741,7 +842,7 @@ private UserService userService = new UserServiceImpl();
     </bean>
     ```
   
-    但是要注意：这种方式不能使用`value`属性只能用`<value>`标签。
+    注意：这种方式不能使用`value`属性只能用`<value>`标签。
   
   - 使用XML的实体符号代替。例如`>`用`&gt;`来代替。该方式这里不再赘述，可以参考HTML的语法。
 
@@ -811,10 +912,14 @@ private UserService userService = new UserServiceImpl();
 
 ##### 自动装配
 
-Spring还可以完成自动注入，称为**自动装配**。它可以根据**名字**进行自动装配，也可以根据**类型**进行自动装配。**底层都基于setter注入**。
+Spring还可以完成自动注入，称为**自动装配**。
+
+它可以根据**名字**进行自动装配，也可以根据**类型**进行自动装配。**这两种自动装配都基于set注入**。
 
 - *根据名字自动装配*：`<bean>`标签中添加`autowire="byName"`属性，表示通过名字自动装配。要求：**被注入的Bean的`id`需要和属性名保持一致**。
-- *根据类型自动装配*：`<bean>`标签中加`autowire="byType"`属性，表示通过类型自动装配。此时如果spring容器内有两个类型一样的Bean会报错，所以这种方式**要求被注入的对象类型是唯一的**。
+- *根据类型自动装配*：`<bean>`标签中加`autowire="byType"`属性，表示通过类型自动装配。此时如果Spring容器内有两个类型一样的Bean会报错，所以这种方式**要求被注入的对象类型是唯一的**。
+
+开启了自动注入之后，Spring会根据目标对象的属性名或类型，在容器中找到对应的Bean，自动注入到目标对象的属性上。
 
 ##### Spring中引入`.properties`属性配置文件
 
@@ -850,51 +955,53 @@ Spring还可以完成自动注入，称为**自动装配**。它可以根据**�
 
 ## Bean的作用域
 
+`<bean>`标签中可以写一个`scope`属性，它的值可以是：
+
 - **singleton**：默认情况下，Spring的IoC容器创建的Bean对象是单例的，只有一份。因为`<bean>`标签的`scope`属性的默认值是`singleton`单例的。而且**Bean对象的创建是在初始化Spring上下文对象（`ApplicationContext`）的时候**就完成的。如果不希望某个Bean在容器启动时就创建，可以给`<bean>`标签设置属性：`lazy-init="true"`，`getBean()`调用时才创建。不过一般不建议设置懒加载。
 - **prototype**：如果想让Spring的Bean对象以多实例的形式存在，可以在`<bean>`标签中设置`scope="prototype"`属性。这样Spring容器只会在每次执行`getBean()`方法的时候，才会将该Bean对象创建出来。调用几次则创建几次。
 
-> `scope`属性的其他值（了解）：
->
-> - `singleton`：默认的，单例。
->
-> - `prototype`：原型。每调用一次`getBean()`方法、或每次注入到其他位置，都会创建一个新的Bean对象。
->
-> - `request`：一个请求对应一个Bean。（仅限于Web应用）
->
-> - `websocket`：一个Websocket生命周期对应一个Bean。（仅限于在Web应用）
->
-> - `session`：一个会话对应一个Bean。（仅限于在Web应用）
->
-> - `global session`：Portlet应用中专用的。如果在Servlet的WEB应用中使用`global session`的话，和`session`一个效果。（仅限于在WEB应用）
->
->   Portlet和Servlet都是规范。Servlet运行在Servlet容器中，例如Tomcat；而Portlet运行在Portlet容器中。
->
-> - `application`：一个Web应用对应一个Bean。（仅限于在Web应用）
->
-> - **自定义scope**
->
-> 接下来我们自定义一个`scope`，线程级别的`scope`。同一个线程中，获取的Bean都是同一个实例，跨线程则是不同的实例：
->
-> 1. 自定义Scope类、实现Scope接口。这里我们用Spring框架中写好的、线程范围的Scope类（`org.springframework.context.support.SimpleThreadScope`），不再自己写代码实现了。
->
-> 2. 将自定义的Scope类注册到Spring容器中：
->
->    ```xml
->    <bean class="org.springframework.beans.factory.config.CustomScopeConfigurer">
->        <property name="scopes">
->            <map>
->                <entry key="myScope">
->                    <!-- 这里是内部Bean的写法，因为这个Bean不再被其他地方使用了 -->
->                    <bean class="org.springframework.context.support.SimpleThreadScope"/>
->                </entry>
->            </map>
->        </property>
->    </bean>
->    ```
->
->    注意：`key`不要和上方已有的值重复。
->
-> 这样`scope`属性的值就可以写`myScope`了。
+`scope`属性的其他值（了解）：
+
+- `singleton`：默认的，单例。
+
+- `prototype`：原型。每调用一次`getBean()`方法、或每次注入到其他位置，都会创建一个新的Bean对象。
+
+- `request`：一个请求对应一个Bean。（仅限于Web应用）
+
+- `websocket`：一个Websocket生命周期对应一个Bean。（仅限于在Web应用）
+
+- `session`：一个会话对应一个Bean。（仅限于在Web应用）
+
+- `global session`：Portlet应用中专用的。如果在Servlet的WEB应用中使用`global session`的话，和`session`一个效果。（仅限于在WEB应用）
+
+  Portlet和Servlet都是规范。Servlet运行在Servlet容器中，例如Tomcat；而Portlet运行在Portlet容器中。
+
+- `application`：一个Web应用对应一个Bean。（仅限于在Web应用）
+
+- **自定义scope**
+
+接下来我们自定义一个`scope`，线程级别的`scope`。同一个线程中，获取的Bean都是同一个实例，跨线程则是不同的实例：
+
+1. 自定义Scope类、实现Scope接口。这里我们用Spring框架中写好的、线程范围的Scope类（`org.springframework.context.support.SimpleThreadScope`），不再自己写代码实现了。
+
+2. 将自定义的Scope类注册到Spring容器中：
+
+   ```xml
+   <bean class="org.springframework.beans.factory.config.CustomScopeConfigurer">
+       <property name="scopes">
+           <map>
+               <entry key="myScope">
+                   <!-- 这里是内部Bean的写法，因为这个Bean不再被其他地方使用了 -->
+                   <bean class="org.springframework.context.support.SimpleThreadScope"/>
+               </entry>
+           </map>
+       </property>
+   </bean>
+   ```
+
+   注意：`key`不要和上方已有的值重复。
+
+这样`scope`属性的值就可以写`myScope`了。此时`getBean()`在同一个线程中，获取的是同一个实例。
 
 从默认值`singleton`就可以看出来，其实单例的对象才适合交给Spring容器去管理。而一般的JavaBean对象，我们通常是不会放在Spring容器中的。
 

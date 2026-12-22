@@ -426,20 +426,29 @@
 
     - ##### 关于三层架构（web层/表示层、service层/业务层、DAO层/持久化层）：
 
-      > 每一层都是一个目录，层与层之间都通过接口来调用。web层的实现类中，包含了service层的接口（以属性的形式）；service层的实现类中，又包含了dao层的接口。
-      >
-      > 通常在每一层的目录下存放接口，对应接口的实现类会单独放到当前目录下的`impl`的目录中，类名用`接口名`+`Impl`。
-      >
-      > - 表示层 / 表现层 / web层：Servlet、JSP，用于处理前端发送过来的请求以及界面的展示；
-      > - 业务逻辑层Service：Java代码，用于具体业务的具体处理与实现，调用DAO进行数据的持久化，调用各种JavaBean进行数据的封装；一般情况下，每张表都对应处理这张表相关业务的Service类；
-      > - 持久化层DAO：和业务无关的JDBC代码，将数据持久化保存到数据库；我们之后会学一些DAO层的框架，如：MyBatis、SpringData..
-      >
-      > ![三层架构.png](./assets/1661705335838-491775c3-3c9c-4634-9c96-1afb301841a6.webp)
-      >
-      > ![三层架构2.png](./assets/1661705344624-6307d23b-2ab1-4916-a234-b1a8503530bc.webp)
-
+      它们每一层都是一个目录，层与层之间都通过接口来调用。web层的实现类（Controller）中，包含了service层的接口（以属性的形式）；service层的实现类中，又包含了dao层的接口。
+      
+      通常在每一层的目录下存放接口，对应接口的实现类会单独放到当前目录下的`impl`的目录中，类名用`接口名`+`Impl`。
+      
+      不过这并不是绝对，比如：Mybatis的DAO层通常只有接口没有实现类（实现类会自动生成）。在Spring Boot项目的时代，Service层直接用类（不加接口）也已经非常普遍，官方和社区都倾向“没必要就不加接口”。Controller层一般也没有接口只有类，因为它的职责是接收 HTTP 请求、参数校验、调用 Service、返回响应，本身很少需要多实现。所以多数项目直接写`@RestController class XxxController`，不加接口。但也有项目会给Controller层定义接口，常见于：
+      
+      - 用 Swagger/OpenAPI 注解集中在接口上（API 契约与实现分离）
+      - 多端复用同一接口定义
+      - 团队规范要求“面向接口编程”
+      
+      其中每一层的职责是：
+      
+      - 表示层 / 表现层 / web层：Servlet、JSP，用于处理前端发送过来的请求以及界面的展示；
+      
+      - 业务逻辑层Service：Java代码，用于具体业务的具体处理与实现，调用DAO进行数据的持久化，调用各种JavaBean进行数据的封装；一般情况下，每张表都对应处理这张表相关业务的Service类；
+      - 持久化层DAO：和业务无关的JDBC代码，将数据持久化保存到数据库；我们之后会学一些DAO层的框架，如：MyBatis、SpringData..
+      
+      ![三层架构.png](./assets/1661705335838-491775c3-3c9c-4634-9c96-1afb301841a6.webp)
+      
+      ![三层架构2.png](./assets/1661705344624-6307d23b-2ab1-4916-a234-b1a8503530bc.webp)
+  
   - #### Servlet做文件上传
-
+  
     1. ##### 前端：
   
        ```html
@@ -457,7 +466,7 @@
        </body>
        </html>
        ```
-
+  
     2. ##### 后端`web.xml`中进行配置后端路由，使该Servlet支持文件上传：
   
        ```xml
@@ -488,9 +497,9 @@
            </servlet-mapping>
        </web-app>
        ```
-
+  
        也可以使用注解来代替xml中的配置：`@MultipartConfig( fileSizeThreshold = 1024 * 1024,  maxFileSize = 1024 * 1024 * 10,  maxRequestSize = 1024 * 1024 * 50 )`
-
+  
        > TIP：为什么普通Servlet不能处理文件上传的请求呢？
        >
        > 1. 当 `<form>` 的 `enctype="multipart/form-data"` 时，浏览器发送的 HTTP 请求体**不是**简单的 `key=value&key=value`，而是一段极其复杂的、包含边界符（Boundary）、混合了文本和二进制流的报文。大致长这样：

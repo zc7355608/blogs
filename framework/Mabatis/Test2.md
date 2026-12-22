@@ -255,8 +255,13 @@ javassist使用方式：（CGLIB后面学习spring时也会介绍）
    ```
 
    > 注意：第一次执行会出现问题，这是因为JDK版本过高导致的。在JDK 9之后，Java引入了一个新特性叫做“模块化系统”，通过该特性，Java实现了更加严格的访问控制，以提高Java应用程序的安全性和稳定性。解决方法：此时需要配置两个参数，虚拟机参数和环境变量参数，分别是：
-   > `--add-opens java.base/java.lang=ALL-UNNAMED`
-   > `--add-opens java.base/sun.net.util=ALL-UNNAMED`
+   >
+   > ```tex
+   > # 虚拟机参数
+   > --add-opens java.base/java.lang=ALL-UNNAMED
+   > # 环境变量参数
+   > --add-opens java.base/sun.net.util=ALL-UNNAMED
+   > ```
 
 了解了Javassist之后，接下来才是重头戏，我们通过Javassist来动态生成Dao实现类。有了它就不再写Dao类了，只写接口就行。
 
