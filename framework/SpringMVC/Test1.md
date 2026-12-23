@@ -78,19 +78,18 @@ MVC是一种开发模式，它是模型视图控制器的简称。所有的WEB�
 
 #### Spring MVC帮我们做了什么，与纯粹的Servlet开发有什么区别？
 
-> 1.  入口控制：Spring MVC框架通过`DispatcherServlet`作为入口控制器，负责接收请求和分发请求。而在Servlet开发中，需要自己编写大量Servlet类，并在web.xml中进行配置，才能接受和处理请求。
-> 2. xxxxxxxxxx <!-- 日期格式化 --><p th:text="${#dates.format(user.birth,'yyyy-MM-dd HH:mm')}"></p>html
-> 3.  IoC容器：Spring MVC框架通过IoC容器管理对象，只需要在配置文件中进行相应的配置即可获取实例对象，而在Servlet开发中需要手动创建对象实例。
-> 4.  统一处理请求：Spring MVC框架提供了**拦截器**、**异常处理器**等统一处理请求的机制，并且可以灵活地配置这些处理器。而在Servlet开发中，需要自行编写过滤器、异常处理器等，增加了代码的复杂度和开发难度。
-> 5.  视图解析：Spring MVC框架提供了多种视图模板，如JSP、FreeMarker、Thymeleaf、Velocity等，并且支持国际化、主题等特性。而在Servlet开发中需要手动处理视图层，增加了代码的复杂度。
+1.  入口控制：Spring MVC框架通过`DispatcherServlet`作为入口控制器，负责接收请求和分发请求。而在之前的Servlet开发中，需要自己编写大量Servlet类，并在`web.xml`中一一进行配置，才能接受和处理请求。
+2.  IoC容器：Spring MVC框架通过IoC容器管理对象，只需要在配置文件中进行相应的配置即可获取实例对象，而在Servlet开发中需要手动创建对象实例。
+3.  统一处理请求：Spring MVC框架提供了**拦截器**、**异常处理器**等统一处理请求的机制，并且可以灵活地配置这些处理器。而在Servlet开发中，需要自行编写过滤器、异常处理器等，增加了代码的复杂度和开发难度。
+4.  视图解析：Spring MVC框架提供了多种视图模板，如JSP、FreeMarker、Thymeleaf、Velocity等，并且支持国际化、主题等特性。而在Servlet开发中需要手动处理视图层，增加了代码的复杂度。
 
-> 总之，与Servlet开发相比，Spring MVC框架可以帮我们节省很多时间和精力，减少代码的复杂度，更加专注于业务开发。同时，也提供了更多的功能和扩展性，可以更好地满足企业级应用的开发需求。
+总之，与传统的Servlet开发相比，使用Spring MVC框架开发可以帮我们节省很多时间和精力，减少代码的复杂度，更加专注于业务。同时，也提供了更多的功能和扩展性，可以更好地满足企业级应用的开发需求。
 
-Spring MVC的执行流程：
+#### Spring MVC的执行流程
 
-> Spring MVC是Spring框架的一员，而Spring是一个容器，所以Spring MVC同样也可以创建对象，然后放在它专属的Spring MVC容器中。Spring MVC容器中是专门放Controller对象的。我们要做的就是使用`@Controller`注解标注控制器类，将该对象放入Spring MVC的容器中，将Controller对象当作Servlet使用，由这个Controller对象接收用户的请求并显示处理结果。实际上这个Controller对象就是一个普通的类而已，是Spring MVC框架赋予了它一些额外的功能。
->
-> JavaWeb开发底层都是Servlet在处理的请求。同样，Spring MVC中有一个处理请求的核心Servlet对象`DispatcherServlet`中央调度器，它来负责接收用户所有的请求，再由它统一将请求转发给MVC容器中的普通Controller对象，由Controller对象去处理请求，最终返回给`DispatcherServlet`这里做出响应。
+Spring MVC是Spring框架的一员，而Spring是一个容器，所以Spring MVC同样也可以创建对象，然后放在它专属的Spring MVC容器中。Spring MVC容器中是专门放Controller对象的。我们要做的就是使用`@Controller`注解标注控制器类，从而将该对象放入Spring MVC的容器中。之后我们会将Controller对象当作Servlet，由它负责处理用户的请求并显示处理结果。实际上这个Controller对象就是一个普通的类而已，是Spring MVC框架赋予了它一些额外的功能。
+
+JavaWeb开发底层都是Servlet在处理的请求。同样，Spring MVC中也有一个处理请求的核心Servlet对象`DispatcherServlet`中央调度器，它来负责接收用户所有的请求，再由它统一将请求转发给MVC容器中的普通Controller对象，由Controller对象去处理请求，最终返回给`DispatcherServlet`这里做出响应。
 
 
 ## Spring MVC的第一个程序
@@ -1290,7 +1289,7 @@ public class UserController {
   >           // 创建 Spring 应用程序上下文
   >           AnnotationConfigWebApplicationContext springContext = new AnnotationConfigWebApplicationContext();
   >           springContext.register(SpringConfig.class);
-  >     
+  >       
   >           // 配置 Spring MVC 的中央调度器 DispatcherServlet
   >           AnnotationConfigWebApplicationContext mvcContext = new AnnotationConfigWebApplicationContext();
   >           //让SpringMVC容器拿到ServletContext对象
@@ -1299,7 +1298,7 @@ public class UserController {
   >           ServletRegistration.Dynamic servlet = servletContext.addServlet("dispatcherServlet", new DispatcherServlet(mvcContext));
   >           servlet.setLoadOnStartup(1);
   >           servlet.addMapping("/");
-  >     
+  >       
   >           // 配置字符编码过滤器
   >           FilterRegistration.Dynamic filter = servletContext.addFilter("characterEncodingFilter", CharacterEncodingFilter.class);
   >           filter.setInitParameter("encoding", "UTF-8");
