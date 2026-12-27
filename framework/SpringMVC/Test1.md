@@ -91,32 +91,63 @@ Spring MVC是Spring框架的一员，而Spring是一个容器，所以Spring MVC
 
 JavaWeb开发底层都是Servlet在处理的请求。同样，Spring MVC中也有一个处理请求的核心Servlet对象`DispatcherServlet`中央调度器，它来负责接收用户所有的请求，再由它统一将请求转发给MVC容器中的普通Controller对象，由Controller对象去处理请求，最终返回给`DispatcherServlet`这里做出响应。
 
+## 第一个Spring MVC的程序
 
-## Spring MVC的第一个程序
+1. 新建一个Maven的Java项目，项目模板选择`org.apache.maven.archetypes:maven-archetype-webapp`：
 
-1. 新建maven项目，选择web模板。将各层的包建好，并添加Spring MVC的依赖（6.0.18，此时Spring的依赖也有了），添加Servlet的依赖（6.0.0），Junit5依赖：
+   <img src="./assets/image-20261224234214742.png" alt="image-20261224234214742" style="zoom: 50%;" />
+
+   模板中的目录结构是这样的：
+
+   <img src="./assets/image-20261224234725447.png" alt="image-20261224234725447" style="zoom:50%;" />
+
+   我们给需要的目录进行补齐：
+
+   <img src="./assets/image-20261224234957280.png" alt="image-20261224234957280" style="zoom:50%;" />
+
+   然后在`pom.xml`文件中添加`spring-webmvc`依赖、Servlet依赖、Junit5依赖：
 
    ```xml
-   <dependency>
-   	<groupId>org.junit.jupiter</groupId>
-   	<artifactId>junit-jupiter-api</artifactId>
-   	<version>5.10.2</version>
-   	<scope>test</scope>
-   </dependency>
-   <dependency>
-   	<groupId>jakarta.servlet</groupId>
-   	<artifactId>jakarta.servlet-api</artifactId>
-   	<version>6.0.0</version>
-   	<scope>provided</scope>
-   </dependency>
-   <dependency>
-   	<groupId>org.springframework</groupId>
-   	<artifactId>spring-webmvc</artifactId>
-   	<version>6.0.18</version>
-   </dependency>
+   <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+       <modelVersion>4.0.0</modelVersion>
+       <groupId>com.itheima</groupId>
+       <artifactId>sbmvc</artifactId>
+       <version>1.0-SNAPSHOT</version>
+       <packaging>war</packaging>
+   
+       <properties>
+           <maven.compiler.source>21</maven.compiler.source>
+           <maven.compiler.target>21</maven.compiler.target>
+           <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+       </properties>
+   
+       <dependencies>
+           <dependency>
+               <groupId>org.springframework</groupId>
+               <artifactId>spring-webmvc</artifactId>
+               <version>6.2.11</version>
+           </dependency>
+           <dependency>
+               <groupId>jakarta.servlet</groupId>
+               <artifactId>jakarta.servlet-api</artifactId>
+               <version>6.0.0</version>
+               <scope>provided</scope>
+           </dependency>
+           <dependency>
+               <groupId>org.junit.jupiter</groupId>
+               <artifactId>junit-jupiter</artifactId>
+               <version>5.11.4</version>
+               <scope>test</scope>
+           </dependency>
+       </dependencies>
+       <build>
+           <finalName>sbmvc</finalName>
+       </build>
+   </project>
    ```
 
-2. 类路径下新建`springmvc.xml`配置文件（名字随意），指定包扫描：
+2. 类路径下新建`springmvc.xml`配置文件，并配置包扫描，扫描`com.itheima.controller`包：（文件名、位置都不是必须的）
 
    ```xml
    <?xml version="1.0" encoding="UTF-8"?>
@@ -124,36 +155,74 @@ JavaWeb开发底层都是Servlet在处理的请求。同样，Spring MVC中也�
           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
           xmlns:context="http://www.springframework.org/schema/context"
           xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd">
-       <!-- 指定包扫描 -->
        <context:component-scan base-package="com.itheima.controller"/>
    </beans>
    ```
 
-3. webapp下新建index.jsp，里面的超链接跳转到/some.do，WEB-INF下新建static/main.jsp
+3. 修改`webapp`下的`index.jsp`，里面添加一个超链接跳转到`/some.do`，并在`webapp`下新建`static/main.jsp`：（使用IDEA的JSP模板）
 
-4. （重点）Spring MVC是一个web框架，在javaweb中谁来负责接收请求，处理请求，以及响应呢？当然是Servlet。在Spring MVC框架中已经为我们写好了一个Servlet，它的名字叫做：`DispatcherServlet`，我们称其为“中央调度器”。既然是Servlet，那么它就需要在web.xml文件中进行配置。在web.xml文件中注册Spring MVC的中央调度器DispatcherServlet（所有的web请求都是基于servlet的，DispatcherServlet继承了HttpServlet，其他所有的处理请求的Controller都是普通类，都需要DispatcherServlet将请求转给普通的Controller才行）：
+   > index.jsp：
+
+   ```jsp
+   <html>
+   <body>
+   <h2>Hello World!</h2>
+   <div>
+       <a href="/some.do">goto main page</a>
+   </div>
+   </body>
+   </html>
+   ```
+
+   > main.jsp：
+
+   ```jsp
+   <%@ page contentType="text/html;charset=UTF-8" language="java" %>
+   <html>
+   <head>
+       <title>main</title>
+   </head>
+   <body>
+   main
+   <br />
+   <%= request.getAttribute("data1") %><br />
+   <%= request.getAttribute("data2") %>
+   </body>
+   </html>
+   ```
+
+4. （重点）Spring MVC是一个WEB框架，在JavaWeb中谁来负责接收请求，处理请求，以及响应呢？当然是Servlet。在Spring MVC框架中已经为我们写好了一个Servlet：`DispatcherServlet`，我们称其为**中央调度器**。
+
+   所有的WEB请求都是基于Servlet的，而`DispatcherServlet`继承了`HttpServlet`，其他所有的处理请求的Controller其实都是普通类，都需要`DispatcherServlet`将请求分配给普通的Controller控制器类才行。
+
+   既然是Servlet，那么它就需要在`web.xml`文件中进行配置。在`web.xml`文件中注册Spring MVC的中央调度器`DispatcherServlet`：
 
    ```xml
-   <?xml version="1.0" encoding="UTF-8"?>
-   <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
-            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-            xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_5_0.xsd"
-            version="5.0">
-       <!--    注册springmvc的中央调度器，由它来接管所有前端请求 -->
+   <!DOCTYPE web-app PUBLIC
+           "-//Sun Microsystems, Inc.//DTD Web Application 2.3//EN"
+           "http://java.sun.com/dtd/web-app_2_3.dtd" >
+   
+   <web-app>
+       <!-- IDE中的显示名称，不影响程序任何内容 -->
+       <display-name>Archetype Created Web Application</display-name>
+   
+       <!-- 注册springmvc的中央调度器，由它来接管所有前端请求 -->
        <servlet>
            <servlet-name>springmvc</servlet-name>
            <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
-           <!-- 服务器启动就创建该中央调度器对象，为什么启动就创建呢？
-   			因为该servlet对象的创建会调用init()方法，方法中{
-   			    WebApplicationContext cts = new ClassPathXmlApplicationContext("springmvc.xml");
-   			    getServletContext().setAttribute(key,cts);
-   			}，
-   			作用是创建该对象的同时，解析springmvc.xml核心配置文件将其中的所有controller都实例化，
-   			然后将mvc的容器对象放在context域中，此时请求过来就可以直接处理请求了。
-   		-->
+           <!--
+               Tomcat服务器启动就创建好这个中央调度器对象，为什么启动就创建呢？
+               不仅是该Servlet对象负责处理所有的请求，而且它创建时会调用init()方法，方法中执行：
+                   WebApplicationContext cts = new ClassPathXmlApplicationContext("springmvc.xml");
+                   getServletContext().setAttribute(key,cts);
+               这样服务器启动时就会去解析springmvc.xml核心配置文件，并将其中的所有controller都实例化、
+               并将mvc的容器对象cts放在context应用域中。等到用户的请求过来后，就可以将请求直接转发给对应的Controller去处理了。
+           -->
            <load-on-startup>1</load-on-startup>
-           <!-- 如果没有告诉中央调度器，springmvc配置文件在哪，那么它默认去/WEB-INF/中央调度器的servletName-servlet.xml找该文件，
-           但是这个文件位置和名字我们想自定义，所以就需要告诉中央调度器，springmvc的核心配置文件在哪，名字是啥 -->
+           <!--
+               需要通过初始化参数来告诉DispatcherServlet，去哪里找springmvc的配置文件。如果没有告诉中央调度器配置文件在哪，
+               那么它默认去这里找该文件：/WEB-INF/【中央调度器的servletName】-servlet.xml
+           -->
            <init-param>
                <param-name>contextConfigLocation</param-name>
                <param-value>classpath:springmvc.xml</param-value>
@@ -161,108 +230,121 @@ JavaWeb开发底层都是Servlet在处理的请求。同样，Spring MVC中也�
        </servlet>
        <servlet-mapping>
            <servlet-name>springmvc</servlet-name>
-           <!--配置该中央调度器的urlPattern时，通常有两种方式：
-               1、使用扩展名的方式：  *.xxx
-                   xxx是自定义的文件扩展名，常用的扩展名为：*.do或*.mvc或*.action
-                   例如：http://localhost:8080/myweb/some.do
-               2、使用斜杠“/”，表示除了jsp所有未映射的资源都给它来处理 -->
+           <!--
+               配置中央调度器的urlPattern时，通常有两种方式：
+                   1、使用扩展名的方式：  *.xxx
+                       xxx是自定义的文件扩展名，常用的扩展名为：*.do或*.mvc或*.action
+                       例如：http://localhost:8080/myweb/some.do
+                   2、使用斜杠“/”，表示除了jsp所有未映射的资源都给它来处理
+           -->
            <url-pattern>*.do</url-pattern>
        </servlet-mapping>
    </web-app>
    ```
 
-5. 在controller包下新建控制器类MyController：
+   为什么要在Tomcat启动时就创建好这个中央调度器呢？
+
+   1. 中央调度器这个Servlet负责接收并转发所有的请求，因此启动时就创建。
+
+   2. 不仅如此，中央调度器创建时会调用`init()`方法，方法中会执行：
+
+      ```java
+      WebApplicationContext cts = new ClassPathXmlApplicationContext("springmvc.xml");
+      getServletContext().setAttribute(key,cts);
+      ```
+
+      这样服务器启动时就会去解析`springmvc.xml`核心配置文件、将其中配置的所有Controller都实例化，然后将MVC容器对象`cts`放在`context`应用域中。等到用户的请求过来之后，就可以将请求转发给对应的Controller去处理了。
+
+      这就是所谓的中央调度器。
+
+   还需要配置初始化参数，用于告诉`DispatcherServlet`，去哪里找Spring MVC的配置文件。如果没有告诉中央调度器配置文件在哪，那么它默认去这里找该文件：`/WEB-INF/【中央调度器的servletName】-servlet.xml`
+
+   配置中央调度器的urlPattern时，通常有两种方式：
+
+   1. 使用扩展名的方式`*.xxx`。xxx是自定义的文件扩展名，常用的扩展名为`*.do`或`*.mvc`或`*.action`。例如：`http://localhost:8080/myweb/some.do`
+   2. 使用斜杠`/`。表示除了JSP之外、所有未映射的资源都给它来处理。
+
+5. 在`com.itheima.controller`包下新建控制器类`MyController`：
 
    ```java
+   package com.itheima.controller;
+   
+   import org.springframework.stereotype.Controller;
+   import org.springframework.web.bind.annotation.RequestMapping;
+   import org.springframework.web.servlet.ModelAndView;
+   
    @Controller
    public class MyController {
-       /*在Controller类中编写doSome()来处理中央调度器转发过来的/some.do请求：
-           1、@RequestMapping请求映射，作用是把一个请求地址和一个控制器方法绑定在一起，一个请求对应一个方法；
-           2、@RequestMapping注解的value属性String[]类型，用于指定url请求地址，地址要是唯一的，默认是{}；
-           3、这和我们servelt不同的是，servlet的请求路径是映射在类上，而@RequestMapping在方法上指定url，更灵活了；
-           4、该注解的method属性是RequestMethod[]类型，是个枚举，用于指定访问该url必须使用的请求方式（get/post），
-           	否则就405。默认值{}表示什么类型请求都行；
-           5、@RequestMapping("/test")放在类上表示：我这个控制器类，其中所有的控制器方法的url，
-           	前缀都有一个公共部分是“/test”，它叫做“模块名称”。主要是区分不同类中相同的url。
-           6、以该注解修饰的方法叫做“控制器方法”，相应的还有“控制器类”；
-           7、（了解）SpringMVC还提供了另一个注解@PostMapping("/test")，使用该注解时不需要指定method属性，
-           	因为它默认采用的就是POST处理方式，它是为了简化@RequestMapping注解的。除此之外还有：
-           	@GetMapping\@PutMapping\@DeleteMapping\@PatchMapping
-           8、（了解）params属性是String[]，params={"user","pwd"}要求url中必须携带该参数才能匹配成功。
-           9、（了解）headers属性和params类似，要求请求必须包含某个请求头才行。
-           	@RequestMapping(value="/login",headers={"Referer", "Host"}) 表示：
-           		请求头信息中必须包含Referer和Host，才能与当前标注的方法进行映射。
-           	@RequestMapping(value="/login", headers={"Referer", "!Host"}) 表示：
-           		请求头信息中必须包含Referer，但不包含Host，才能与当前标注的方法进行映射。
-           	@RequestMapping(value="/login",headers={"Referer!=http://localhost:8080/springmvc/", "Host"}) 					表示：请求头信息中必须包含Referer和Host，并且Referer的值必须不是
-           			http://localhost:8080/springmvc/，才能与当前标注的方法进行映射。
-       */
        @RequestMapping("/some.do")
-       public ModelAndView doSome(){
-           /*该方法的返回值为：ModelAndView，是springmvc框架的类，里面封装本次请求的处理结果，包括：
+       public ModelAndView doSome() {
+           /*
+           该方法的返回值为：ModelAndView，是springmvc框架的类，里面封装本次请求的处理结果，包括：
        	    Model：数据，要放到request域中的数据，请求处理完成后，要显示给用户的数据
    		    View：视图，跳转的页面，比如jsp等
            （框架后期拿到该对象后，会把其中的数据封装放在request域中，其中的视图url执行forward请求转发）
            */
            ModelAndView mv = new ModelAndView();
-           //添加数据
+           // 添加数据
            mv.addObject("data1", "zs");
            mv.addObject("data2", new Object());
-           //设置视图的完整路径，也就是要转发的路径
+           // 设置视图的完整路径，也就是要转发的路径
            mv.setViewName("/static/main.jsp");
-           //返回ModelAndView对象
+           // 返回ModelAndView对象
            return mv;
        }
    }
    ```
 
-6. 部署项目，添加tomcat进行测试（项目名为/）。运行成功：
+   在Controller类中编写`doSome()`方法来处理中央调度器转发过来的`/some.do`请求：
 
-![image-20240405155522566](./assets/image-20240405155522566.png)
+   - 用注解`@RequestMapping()`标注的方法被称为控制器方法，用注解`@RequestMapping()`标注的类被称为控制器类。
 
-> - 到目前为止，我们的请求路径是这样的格式：`uri?name1=value1&name2=value2&name3=value3`
->
-> - 其实除了这种方式，还有另外一种格式的请求路径，格式为：`uri/value1/value2/value3`，我们将这样的请求路径叫做**RESTful**风格的请求路径。RESTful风格的请求路径在现代的开发中使用较多。
->
->   - 普通的请求路径：http://localhost:8080/springmvc/login?username=admin&password=123&age=20
->   - RESTful风格的请求路径：http://localhost:8080/springmvc/login/admin/123/20
->
-> - RESTful的路径中没有动词，只有操作的资源（名词），具体对这些资源做的是增/删/改/查，是由请求方式来决定的。
->
->   - GET是查，POST是增，DELET是删，PUT/PATCH是改（改局部）
->   - 通过请求方式和资源url，以及在路径url后的资源标识，就可以完成对某个资源的操作。
->   - 而且对资源操作成功还是失败，一定要与HTTP的响应状态码保持一致，成功就要返回是200状态码。
->
-> - 如果使用RESTful风格的请求路径，在控制器方法中应该如何获取请求路径中的数据呢？用Spring MVC中支持的`{}`占位符，如：
->
->   - 前端的rest风格的url：`/testRESTful/1/zhangsan/20`
->
->   - 后端RequestMapping中：`@RequestMapping(value="/testRESTful/{id}/{username}")`，这样任何以`/testRESTful`开头的url都能够匹配上该处理器方法。
->
->   - 程序中获取：
->
->     ```java
->     public String testRESTful(@PathVariable("id") int id, @PathVariable("username") String username){
->     	System.out.println(id + "," + username + "," + age);
->     	return "testRESTful";
->     }
->     ```
->
-> - 如果是普通的Servlet程序，那么就只能手动判断了。先确定哪部分是数据，哪部分是路径，后端程序需要手动截取字符串来获取数据。
->
-> - **Ant风格的url**：Spring MVC中的路径支持模糊匹配，我们把这种模糊匹配称之为Ant风格。路径中的通配符包括
->
->   - `?`：代表任意1个字符（不包括`?`和`/`）
->   - `*`：代表任意n个任意字符（不包括`?`和`/`）
->   - `**`：代表表示任意一层或多层目录，就是说路径中可以出现路径分隔符`/`和`?`（注意：`**`通配符在使用时，左右只能是`/`）
+   - `@RequestMapping()`是请求映射注解，用于告诉中央调度器，请求地址和控制器方法的对应关系，一个请求对应一个处理它的控制器方法。这样中央调度器就会将对应URL的请求转发给该方法了。
 
-------
+     > 这和之前纯Servelt方式不同的是：一个请求对应一个Servlet类，而`@RequestMapping`使一个请求对应一个方法，更细粒度更灵活了。
 
-##### 现在第一个程序有个问题：用户可以直接访问/static/main.jsp，这是我们不希望看到的。因为必须先通过Servlet将数据放在域中后，JSP中的动态数据才能正确展现，此时才能让用户访问该JSP页面。那怎么让用户访问JSP之前必须先通过Servlet呢？
+   - `@RequestMapping`注解的`value`属性类型为`String[]`，用于指定`URL`请求地址，一个控制器方法可以对应多个URL请求。默认是`{}`。
 
-> 通过WEB-INF目录。我们知道，WEB-INF目录下的资源是受保护的，只能通过Servlet来跳转。所以我们**将jsp放在WEB-INF目录下**。
+   - `@RequestMapping`注解的`method`属性类型为`RequestMethod[]`。`RequestMethod`是个枚举，用于指定该URL的请求方式（GET/POST）。如果不按照请求方式请求就会响应405。默认值空数组`{}`表示什么类型请求都行。
 
-> 那么此时我们内部写的大量的前端路径，前面都要加上一个相同的/WEB-INF/这样的前缀很麻烦，可以通过视图解析器解决静态页面公共前缀的问题。在`springmvc.xml`文件中加入如下配置：（后面再说跳过路径拼接的问题）
+     > 对于每一个请求方式，Spring MVC都提供了对应的注解，如`@PostMapping("/test")`。这种自带请求方式的注解、让我们省略了手写`method`属性，更方便。除此之外还有：`@GetMapping\@PutMapping\@DeleteMapping\@PatchMapping`。
+
+   - `@RequestMapping("/test")`放在类上表示，该控制器类中所有的控制器方法、它们的URL都有一个公共前缀`/test`。这个公共前缀叫做**模块名称**，用于提取URL中的相同部分，将前缀相同的URL纳入同一个模块中。
+
+   - 除此之外，`@RequestMapping`注解还有`params`属性，类型是`String[]`。`params={"user","pwd"}`表示URL中必须携带这俩参数才能匹配成功。
+
+   - `headers`属性和`params`类似，要求请求中必须包含某个请求头才能匹配成功。
+
+     > `@RequestMapping(value="/login", headers={"Referer", "Host"})`表示：请求头信息中必须包含`Referer`和`Host`，才能与当前方法匹配。
+     >
+     > `@RequestMapping(value="/login", headers={"Referer", "!Host"})`表示：请求头信息中必须包含`Referer`，但不包含`Host`，才能与当前方法匹配。
+     >
+     > `@RequestMapping(value="/login",headers={"Referer!=http://localhost:8080/springmvc/", "Host"})`表示：请求头信息中必须包含`Referer`和`Host`，并且`Referer`的值不等于`http://localhost:8080/springmvc/`，才能与当前方法匹配。
+
+   这里处理器方法的返回值为`ModelAndView`，是Spring MVC框架中、用于封装本次请求结果的类。包括：
+
+   - `Model`：数据。要放到`request`请求域中的数据。
+   - `View`：视图。要响应给用户的页面，比如JSP。
+
+   框架拿到该对象后，会把其中的数据放在`request`请求域中，其中的视图URL会通过`forward()`方法响应给用户。
+
+   注意：`setViewName()`方法设置的视图名，值为视图文件的路径（不包含项目名），也就是要`forward()`转发的路径。
+
+6. 部署项目，启动Tomcat进行测试（项目上下文为`/`）。运行后可以看到：
+
+   ![image-20240405155522566](./assets/image-20240405155522566.png)
+
+## 关于视图解析器
+
+现在我们的第一个程序有个问题：用户可以直接在地址栏输入URL来访问`/static/main.jsp`，这是我们不希望看到的。因为我们要先通过Servlet将数据放在请求域中之后、JSP中的动态数据能正确展示后，才能让用户访问该JSP页面。那怎么让用户访问JSP前必须先通过Servlet的处理呢？
+
+答：放在webapp下的WEB-INF目录中。
+
+我们知道，WEB-INF目录下的资源是受保护的，只能通过Servlet来跳转。因此我们将JSP放在WEB-INF目录下即可。
+
+不过，我们内部有大量的前端文件，路径前面都要加上`/WEB-INF/`这样的前缀，很麻烦。
+
+可以通过配置**视图解析器**来解决静态页面公共前缀的问题，只需要将该对象放入Spring MVC容器中即可。在`springmvc.xml`文件配置：
 
 ```xml
 <!-- 配置JSP的视图解析器，这个类是mvc框架自己写好的，可以解析jsp，我们直接用即可 -->
@@ -274,66 +356,76 @@ JavaWeb开发底层都是Servlet在处理的请求。同样，Spring MVC中也�
 </bean>
 ```
 
-> 如果是Thymeleaf模板，需要配置Thymeleaf的解析器。该解析器是`thymeleaf-spring6`的依赖里的，要提前添加该依赖：
->
-> ```xml
-> <dependency>
->     <groupId>org.thymeleaf</groupId>
->     <artifactId>thymeleaf-spring6</artifactId>
->     <version>3.1.2.RELEASE</version>
-> </dependency>
-> ```
->
-> 配置Thymeleaf的视图解析器：
+> 如果后续有文件想单独跳过这个路径的拼接，后面有办法可以做到。
 
-```xml
-<!-- thymeleaf的视图解析器 -->
-<bean id="thymeleafViewResolver" class="org.thymeleaf.spring6.view.ThymeleafViewResolver">
-    <!-- 渲染完成输出采用的字符集 -->
-    <property name="characterEncoding" value="UTF-8"/>
-    <!-- 如果有多个视图解析器，那么order值越小的优先级越高 -->
-    <property name="order" value="1"/>
-    <!--当 ThymeleafViewResolver 渲染模板时，会使用该模板引擎来解析、编译和渲染模板-->
-    <property name="templateEngine">
-        <bean class="org.thymeleaf.spring6.SpringTemplateEngine">
-            <property name="templateResolver">
-                <bean class="org.thymeleaf.spring6.templateresolver.SpringResourceTemplateResolver">
-                    <!-- 视图前缀 -->
-                    <property name="prefix" value="/WEB-INF/templates/"/>
-                    <!-- 视图后缀 -->
-                    <property name="suffix" value=".html"/>
-                    <!-- 模板语法为HTML语法 -->
-                    <property name="templateMode" value="HTML"/>
-                    <!-- 模板文件的编码是UTF-8 -->
-                    <property name="characterEncoding" value="UTF-8" />
-                </bean>
-            </property>
-        </bean>
-    </property>
-</bean>
-```
+如果用的不是JSP而是Thymeleaf模板技术，则需要配置Thymeleaf的视图解析器。
 
-> 此时`doSome()`里的`setViewName("static/main");`只留下逻辑名称即可，前缀后缀会被拼接上。
+这种视图模板技术的工作流为：Java处理每一个用户请求，然后读取（缓存中的）Thymeleaf模板（HTML文件），内存中拼接后按照设定的字符集响应给用户HTML文件。注意：我们源码中的HTML文件本质上是Thymeleaf模板，并不是最终响应给用户的HTML文件。
 
-##### 解决POST乱码：（高版本的tomcat中，get请求没有乱码）
+1. 该解析器是`thymeleaf-spring6`的依赖中的，要提前添加它的依赖：
 
-> 我们通过框架的spring-web中写好的类`CharacterEncodingFilter`来解决：（他底层是通过`req.setCharacterEncoding()`和`resp.setCharacterEncoding()`来完成的）
+   ```xml
+   <dependency>
+       <groupId>org.thymeleaf</groupId>
+       <artifactId>thymeleaf-spring6</artifactId>
+       <version>3.1.2.RELEASE</version>
+   </dependency>
+   ```
+
+2. 配置Thymeleaf的视图解析器：
+
+   ```xml
+   <!-- thymeleaf的视图解析器 -->
+   <bean id="thymeleafViewResolver" class="org.thymeleaf.spring6.view.ThymeleafViewResolver">
+       <!-- 渲染完成输出采用的字符集 -->
+       <property name="characterEncoding" value="UTF-8"/>
+       <!-- 如果有多个视图解析器，那么order值越小的优先级越高 -->
+       <property name="order" value="1"/>
+       <!--当 ThymeleafViewResolver 渲染模板时，会使用该模板引擎来解析、编译和渲染模板-->
+       <property name="templateEngine">
+           <bean class="org.thymeleaf.spring6.SpringTemplateEngine">
+               <property name="templateResolver">
+                   <bean class="org.thymeleaf.spring6.templateresolver.SpringResourceTemplateResolver">
+                       <!-- 视图前缀 -->
+                       <property name="prefix" value="/WEB-INF/templates/"/>
+                       <!-- 视图后缀 -->
+                       <property name="suffix" value=".html"/>
+                       <!-- 模板语法为HTML语法 -->
+                       <property name="templateMode" value="HTML"/>
+                       <!-- 读取模板文件所使用的编码方式 -->
+                       <property name="characterEncoding" value="UTF-8" />
+                   </bean>
+               </property>
+           </bean>
+       </property>
+   </bean>
+   ```
+
+这样配置后，`setViewName("static/main")`方法中就可以只留下逻辑名称，前缀和后缀会被视图解析器加上了。
+
+## 字符编码过滤器
+
+我们之前JavaWeb的学习中，对于低版本的Tomcat会有POST乱码的问题，虽然高版本不存在，但是为了通用性，还是建议通过字符编码过滤器统一处理所有请求的编解码方式。
+
+Spring MVC提供了`CharacterEncodingFilter`字符编码过滤器，通过配置它可以统一处理所有请求的编解码方式。
+
+`web.xml`中配置字符编码过滤器：
 
 ```xml
 <filter>
     <filter-name>characterEncodingFilter</filter-name>
     <filter-class>org.springframework.web.filter.CharacterEncodingFilter</filter-class>
-    <!-- 设置项目中使用的字符编码 -->
+    <!-- 设置项目中使用的字符集 -->
     <init-param>
         <param-name>encoding</param-name>
         <param-value>UTF-8</param-value>
     </init-param>
-    <!-- 强制request对象使用上面的编码 -->
+    <!-- 强制request对象使用上面的字符集进行解码 -->
     <init-param>
         <param-name>forceRequestEncoding</param-name>
         <param-value>true</param-value>
     </init-param>
-    <!-- 强制response对象使用上面的编码 -->
+    <!-- 强制response对象使用上面的字符集进行编码 -->
     <init-param>
         <param-name>forceResponseEncoding</param-name>
         <param-value>true</param-value>
@@ -346,56 +438,58 @@ JavaWeb开发底层都是Servlet在处理的请求。同样，Spring MVC中也�
 </filter-mapping>
 ```
 
-> 这样用户和服务器之间传输的所有文本数据，只要采用UTF-8方式编码和解码，就能确保资源被正确解析。
+这样用户和服务器之间传输的所有文本数据，只要采用UTF-8方式编码和解码，就能确保资源被正确解析。
 
-------
+> 他底层也是通过`req.setCharacterEncoding()`和`resp.setCharacterEncoding()`来完成的。
 
-### 处理器方法的参数和返回值
+## 处理器方法的参数和返回值
 
-##### 处理器方法的参数：
+#### 处理器方法的参数
 
-> 处理器方法的形参中可以出现以下4种类型参数，这些参数会在处理器方法调用时自动赋值：
->
-> `HttpServletRequest`、`HttpServletResponse`、`HttpSession`、url后携带的查询字符串
->
-> 其中前3种相当于还是原生的Servlet的API，不建议使用。因为不方便对处理器方法做单元测试，而且我们既然用了框架，为什么还要用Servlet的原生API呢？
->
-> 所以我们重点学习，框架中如何获取**url后携带的查询字符串**：
+处理器方法的形参可以接收以下4种类型参数，这些参数会在处理器方法被调用时自动赋值：
 
-1. ###### 逐个接收：
+- `HttpServletRequest`
+- `HttpServletResponse`
+- `HttpSession`
+- URL后携带的查询字符串
+- 还可以接收其他类型值，后面再说...
 
-   > 这种方式要求，形参名必须和携带参数的key保持一致。类型也要一致，否则就`ClassCastException`，建议用包装类型接收，参数没有不至于报错400。String可以接收任何类型，因为本质上，前端通过网络传给服务器的都是String。
-   > 如果参数名不一致，那么可以在参数前面加`@RequestParam("key")`注解。里面除了value属性还有布尔类型属性required，默认值true表示参数必须有，没有就报错。`defaultValue`属性当前端没有该参数时给形参赋默认值。
-   > `@RequestHeader(value="Refer")`注解可以将请求头的信息映射到形参上。和RequestParam注解功能相似，它也有三个属性value、required、defaultValue。
-   > `@CookieValue()`注解可以将请求提交的Cookie数据映射到方法形参上，同样有三个属性value、required、defaultValue。
+其中前3种相当于还是原生的Servlet的API，不建议使用。因为不方便对处理器方法做单元测试，而且我们既然用了框架，为什么还要用Servlet的原生API呢？
 
-2. ###### pojo对象接收（常用）：
+所以我们重点学习，处理器方法的第四种参数。
 
-   > 要求该pojo类的属性名和参数的key相同，且要提供setter、getter方法。此时处理器方法的形参写该pojo类型，框架会根据属性名将参数封装成pojo对象传进去；注意：这种方式不能用`@RequestParam`注解
-   
-3. ###### 日期处理：（启用注解驱动标签，参数前使用`@DateTimeFormat`注解）
+1. 定义形参来逐个接收URL中的查询参数：这种方式要求**形参名要和URL参数的KEY保持一致**。
 
-   > - 如果前端提交过来一个日期字符串，处理器方法上此时是不能直接用Date来接收的，格式匹配上了还好，格式匹配不上就会出问题。怎么能让前端提交过来的日期字符串，用Date类型成功匹配接收呢？形参前用`@DateTimeFormat`注解，用法如下：
-   >
-   >
-   > （注意：还得启用`<mvc:annotation-driven>`注解驱动标签，因为底层要用到做格式转换的类，该注解能启用该类）
-   >
-   > - 如果形参是Student类型，它里面有Date属性需要匹配前端传来的日期串，那么就**在Student类的属性或setter上使用该注解**。
-   >
-   >
-   > - 如果要将Student类型对象返回给前端（返回的是一个JSON串），那么就在Student的属性或getter上使用`@JsonFormat()`
-   
+   - 类型必须对应上，否则在将URL的`String`类型值转为参数时就会出现`ClassCastException`。建议用包装类型接收，参数没有的话也不会报400错误。也可以设置为`String`类型来接收任何参数，因为URL查询字符串本质就是`String`，用它接收不用类型转换。
+   - 如果参数名不一致，那么可以在参数前面加`@RequestParam("key")`注解指定URL中的参数KEY。该注解除了`value`属性还有布尔类型属性`required`，默认值`true`表示参数必须有，没有就报错。还有`defaultValue`属性当前端没有该参数时给形参赋默认值。
+   - `@RequestHeader(value="Refer")`注解可以将请求头映射到形参上。类似于`@RequestParam`注解，它也有三个属性`value`、`required`、`defaultValue`。
+   - `@CookieValue()`注解可以将请求头中的Cookie数据映射到形参上，同样有这三个属性`value`、`required`、`defaultValue`。
+
+2. POJO对象接收（常用）：这种方式要求该POJO类的属性名和URL参数的KEY相同，且要提供setter、getter方法。此时处理器方法的形参定义为该POJO类型，框架会将URL参数解析后封装成POJO对象传进去。注意：这种方式不能用`@RequestParam`注解
+
+3. 日期处理：（启用注解驱动标签，参数前使用`@DateTimeFormat`注解）
+
+   如果前端提交过来一个日期字符串，处理器方法上是不能直接用`Date`类型来接收的。若日期格式匹配上了还好，格式匹配不上就会出问题。怎么能让前端提交过来的日期字符串，用`Date`类型成功匹配接收呢？
+
+   形参前使用`@DateTimeFormat`注解定义日期的转换格式：
+
    ```java
    @RequestMapping("/mydate")
-   public String mydate( @DateTimeFormat(pattern = "yyyy-MM-dd") Date mydate){
+   public String mydate(@DateTimeFormat(pattern="yyyy-MM-dd") Date mydate){
        System.out.println(mydate);
        System.out.println(sf.format(mydate));
        return "show";
    }
    ```
 
-   ###### 如果控制器类中有很多控制器方法，很多方法都要用Date类型，如果在形参上一个个写该注解就太麻烦了，用类的全局数据处理：
-   
+   注意：需要启用`<mvc:annotation-driven>`注解驱动标签，因为该注解底层的实现要用到做格式转换的类，该注解驱动就可以启用该类。
+
+   如果形参是`Student`POJO类，它里面有`Date`类型的属性需要匹配前端传来的日期串，那么就**在`Student`类的属性或`setter`方法上使用该注解**。
+
+   如果要将包含`Date`属性的对象返回给前端（返回的是一个JSON串），那么就**在POJO类的属性或`getter`上使用注解`@JsonFormat()`**，来将`Date`类型属性转为`String`。
+
+   如果控制器类中有很多控制器方法，很多方法都要接收`Date`类型，在形参上一个个写注解太麻烦了，此时可以在该控制器类中加上一个方法，用于**注册一个全局的数据处理**：
+
    ```java
    //该控制器类中注册一个全局的数据处理注解
    @InitBinder
@@ -406,183 +500,245 @@ JavaWeb开发底层都是Servlet在处理的请求。同样，Spring MVC中也�
    }
    ```
 
-##### 处理器方法的返回值：（其实无论哪种，最终的返回值都是`ModelAndView`对象）
+#### 处理器方法的返回值
 
-- ###### `ModelAndView`：这种方式在转发页面的同时，还可以携带数据。但是如果转发和数据只需要使用一个，此时用这个作为返回值就有点浪费了，用下面3种比较合适。（但是处理器方法最终的返回值还是该对象）
+处理器方法中可以返回以下类型的值，它们对应了不同的场景：（其实无论哪种，最终的返回值都是`ModelAndView`对象）
 
-- ###### String：这种方式只进行资源转发，不会携带数据。当然也可以手动在请求域中添加数据req.setAttribute("key", value)。
+- `ModelAndView`：这种方式在转发页面的同时，还可以携带数据。
 
-- ###### void（了解）：其实我们可以不返回任何值，就纯粹通过req和resp对象来做请求的转发、处理和响应。此时返回值是void。
+  > 如果页面和数据只需要使用一个，此时用这个作为返回值就有点浪费了，用下面的方式更为合适。但是最终处理器方法的返回值还是会被封装为该对象。
 
-- ###### 还有其他的，后面再说...
+- `String`：这种方式只进行资源转发，不会携带数据。
 
-------
+  > 当然也可以手动在请求域中添加数据`req.setAttribute("key", value)`，不过一般不会这么麻烦的方式。
 
-### Spring MVC中使用域对象
+- `void`（了解）：其实也可以不返回任何值，就纯粹通过`req`和`resp`对象来自行处理请求的转发、响应。此时返回值可以用`void`。
 
-- ##### request域：（SpringMVC中，使用request域有以下几种方式）
+- 还有其他的方式，后面再说...
 
-  1. 使用原生Servlet API方式。通过调度器方法的形参中传过来的request对象来使用。
+## Spring MVC中使用域对象
 
-  2. 使用Model接口。（框架会自动传过来该对象，往Model对象中放数据相当于放在了请求域中）
+#### request域
 
-     ```java
-     @RequestMapping("/testModel")
-     public String testModel(Model model){
-         // 向request域中存储数据
-         model.addAttribute("testRequestScope", "在SpringMVC中使用Model接口实现request域数据共享");
-         return "view";
-     }
-     ```
+Spring MVC中使用`request`域有以下几种方式：
 
-  3. 使用ModelMap类：（往ModelMap对象中放数据相当于放在了请求域中）
+1. 使用原生Servlet API方式。通过调度器方法的形参中传过来的`request`对象来使用。
 
-     ```java
-     @RequestMapping("/testModelMap")
-     public String testModelMap(ModelMap modelMap){
-         // 向request域中存储数据
-         modelMap.addAttribute("testRequestScope", "在SpringMVC中使用ModelMap实现request域数据共享");
-         return "view";
-     }
-     ```
+2. 使用`Model`接口。处理器方法中还可以接收`Model`对象，往`Model`对象中放数据就相当于放在了`request`请求域中。
 
-  4. 使用Map接口：（map对象中的数据会自动放在请求域中）
+   ```java
+   @RequestMapping("/testModel")
+   public String testModel(Model model){
+       // 向request域中存储数据
+       model.addAttribute("testRequestScope", "在SpringMVC中使用Model接口实现request域数据共享");
+       return "view";
+   }
+   ```
 
-     ```java
-     @RequestMapping("/testMap")
-     public String testMap(Map<String, Object> map){
-         // 向map中放就是在向request域中存储数据
-         map.put("testRequestScope", "在SpringMVC中使用Map接口实现request域数据共享");
-         return "view";
-     }
-     ```
+3. 使用`ModelMap`接口。处理器方法中还可以接收`ModelMap`对象，往`ModelMap`对象中放数据就相当于放在了`request`请求域中。
 
-     **无论是Model、ModelMap还是Map，底层传过来的对象都是BindingAwareModelMap，它就是一个HashMap**
+   ```java
+   @RequestMapping("/testModelMap")
+   public String testModelMap(ModelMap modelMap){
+       // 向request域中存储数据
+       modelMap.addAttribute("testRequestScope", "在SpringMVC中使用ModelMap实现request域数据共享");
+       return "view";
+   }
+   ```
 
-  5. 返回**ModelAndView**对象。（上面说过了，除了转发还可以携带数据）
+4. 使用`Map`接口。处理器方法中还可以接收一个`Map`，往`Map`中放数据就相当于放在了`request`请求域中。
 
-###### （其实执行完处理器方法后，框架最终还是将方法返回的视图名、请求域中添加的数据，封装为ModelAndView对象返回给了DispatcherServlet中央调度器）
+   ```java
+   @RequestMapping("/testMap")
+   public String testMap(Map<String, Object> map){
+       // 向map中放就是在向request域中存储数据
+       map.put("testRequestScope", "在SpringMVC中使用Map接口实现request域数据共享");
+       return "view";
+   }
+   ```
 
-- ##### session域：
+   **无论是`Model`、`ModelMap`还是`Map`接口，框架传过来的都是`BindingAwareModelMap`对象，它是一个`HashMap`**。
 
-  > 除了原生的servletAPI方式，还可以使用`@SessionAttributes`注解session域中添加数据：（注意：是**加在Controller类上**）
+5. 返回`ModelAndView`对象。（上面说过了，除了转发还可以往`request`请求域名中存放数据）
 
-  ```java
-  @Controller
-  @SessionAttributes({"x", "y"})
-  //表示，当key是x或y时，数据将被存储到session域中。如果没有该注解，默认是存储到request域中了
-  public class SessionScopeTestController {
-      @RequestMapping("/testSessionScope2")
-      public String testSessionAttributes(ModelMap modelMap){
-          // 向session域中存储数据
-          modelMap.addAttribute("x", "我是埃克斯");
-          modelMap.addAttribute("y", "我是歪");
-          return "view";
-      }
-  }
-  ```
+其实执行完处理器方法后，框架最终还是将方法返回的视图名、请求域中的数据，封装为`ModelAndView`对象返回给了`DispatcherServlet`中央调度器。
 
-- ##### application域：一般往应用域加数据都是用servletAPI来做的。
+#### session域
 
-------
+除了原生的Servlet API方式，还可以使用`@SessionAttributes`注解往`session`域中添加数据：
 
-### Spring MVC中视图的实现原理
+```java
+@Controller
+@SessionAttributes({"x", "y"})
+//表示，当key是x或y时，数据将被存储到session域中。如果没有该注解，默认是存储到request域中了
+public class SessionScopeTestController {
+    @RequestMapping("/testSessionScope2")
+    public String testSessionAttributes(ModelMap modelMap){
+        // 向session域中存储数据
+        modelMap.addAttribute("x", "我是埃克斯");
+        modelMap.addAttribute("y", "我是歪");
+        return "view";
+    }
+}
+```
 
-- ##### 在Spring MVC中，视图View是支持定制的，例如我们之前在 springmvc.xml 文件中进行了如下的配置：
+`@SessionAttributes({"x", "y"})`表示：当KEY是`x`或`y`时，往域中添加的数据将被存储到`session`域中，而不是默认的`request`域。注意：该注解只能加在Controller类上。
 
-  ```xml
-  <!-- 配置视图解析器，这个类是mvc框架自己写好的，我们直接用即可 -->
-  <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
-  	<!--配置前缀-->
-  	<property name="prefix" value="/WEB-INF/"></property>
-  	<!--配置后缀-->
-  	<property name="suffix" value=".jsp"></property>
-  </bean>
-  ```
+#### application域
 
-  > 以上的配置表明当前Spring MVC框架使用的视图View是JSP的。
-  >
-  > 如果你需要换成其他的视图View，修改以上的配置即可。这样就可以非常轻松的完成视图View的扩展。
-  >
-  > 这种设计是完全符合OCP开闭原则的。视图View和框架是解耦合的，耦合度低扩展能力强。视图View可以通过配置文件进行灵活切换。
+一般往应用域加数据都是用Servlet API来做的。
 
-- ##### Spring MVC支持的常见视图：
+## Spring MVC中视图
 
-  > 1. `InternalResourceView`：内部资源视图（Spring MVC框架内置的，专门为JSP模板语法准备的），而且也是做资源转发的。
-  >
-  > 2. `RedirectView`：重定向视图（Spring MVC框架内置的，用来完成重定向效果）
-  >
-  > 3. `ThymeleafView`：第三方的视图解析器，需要引入jar包，它是第三方为Thymeleaf模板语法准备的
-  >
-  >    ...
+现在基本上都是前后端分离的模式开发，前端资源都在**Nginx/CDN中托管**，后端**只管 API**，连静态资源都不碰。像这种彻底的前后端分离模式下，Java后端是不需要配置任何视图解析器，以及响应任何视图的，只负责数据的返回即可。就算前端资源放在后端进行托管，此时后端仍然只返回静态资源，但是不经过任何视图解析器。
 
-- ##### 实现视图机制的核心类与核心接口：
+这2种情况下**服务端视图渲染不再需要，视图解析器的配置应移除**。并且默认的视图解析器在无视图名返回时不会被触发，保留即可（无害）。
 
-  - `DispatcherServlet`类（前端控制器）：
+我们这里探讨的是需要后端处理视图的情况，即前后端不分离的项目、或需要服务端渲染视图的情况。 
 
-    > 负责接收前端过来的所有请求，根据url匹配相应的控制器方法，执行方法并最终返回`ModelAndView`对象。之后是处理视图相关的
+在Spring MVC中，视图View是支持定制的，例如我们之前在`springmvc.xml`文件中配置的视图解析器：
 
-  - `ViewResolver`接口（视图解析器）：
+```xml
+<!-- 配置视图解析器，这个类是mvc框架自己写好的，我们直接用即可 -->
+<bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+    <!--配置前缀-->
+    <property name="prefix" value="/WEB-INF/"></property>
+    <!--配置后缀-->
+    <property name="suffix" value=".jsp"></property>
+</bean>
+```
 
-    > 上面常见的视图类都实现了该接口。作用是将物理视图名称转换为逻辑视图名称，并最终返回View接口对象。
+以上的配置表明当前Spring MVC框架使用的视图层View是JSP、视图解析器是JSP的。
 
-  - `View`接口（视图）：
+如果你需要换成其他的视图View，修改以上的配置即可。这样就可以非常轻松的完成视图View的替换。
 
-    > 负责将模型数据Model渲染为视图格式（HTML代码），并最终将生成的视图（HTML代码）输出到客户端（render方法）。
+这种设计是完全符合OCP开闭原则的。视图View和框架是解耦合的，耦合度低扩展能力强。视图View可以通过配置文件进行灵活切换。
 
-- ##### Spring MVC中的forward和redirect：
+#### Spring MVC中常见的视图
 
-  > Spring MVC框架将原来Servlet中的转发和重定向进行了封装，可以使用简化版的转发和重定向：`forward:`和`redirect:`
-  >
-  > 它们的特点是：不和视图解析器一同工作，相当于项目中没有视图解析器。可以**跳过视图解析器对路径的拼接**。
+- `InternalResourceView`：内部资源视图。它是Spring MVC框架内置的，专门为JSP模板语法准备的视图，负责做资源转发的。
 
-  > 其实Spring MVC中，**默认的资源跳转方式就是转发**，我们之前的程序都是转发的方式，而且会使用配置的视图解析器来解析路径。如果想使用框架内置的视图解析器，就可以在路径url前加`forward:`，表示使用**InternalResourceView**这个解析器，它可以做转发和JSP视图的解析。路径url前加`redirect:`表示使用**RedirectView**这个解析器，它是专门做重定向的。
+  > 注意：`InternalResourceView` 本质上是对 Servlet 容器内**任意资源转发**的封装，JSP 只是它最常见的使用场景。
 
-  ###### 注意：使用重定向方式，ModelAndView中的数据是放在了get请求的url中。这样重定向也可以携带数据了。但是重定向不可以直接访问WEB-INF下的资源。
+- `RedirectView`：重定向视图。Spring MVC框架内置的，用来完成重定向的视图。
 
-- ##### 视图控制器`<mvc:view-controller>`：（用于处理动态视图资源）
+- `ThymeleafView`：第三方的Thymeleaf的视图模板，需要引入第三方依赖包。它是第三方为解析Thymeleaf模板语法准备的视图。
 
-  > 我们不是将jsp页面放在了WEB-INF下，被保护起来了吗，此时直接访问就不行了，必须通过中央调度器的转发才行。但是中央调度器转发还需要写控制器方法，通过控制器返回视图才能跳转到jsp页面，很麻烦。
-  >
-  > 这里有更好的方式，我们可以直接通过配置**视图控制器**标签，它相当于写了一个控制器，直接帮我们对视图进行了转发。
-  >
-  > `<mvc:view-controller path="/test" view-name="index.jsp">`用于配置，将某个请求url直接映射到特定的视图上。它相当于是一个独立的处理程序，不需要编写任何Controller，只需要指定 URL 和对应的视图名就可以了。
-  >
-  > 一般情况下，`<mvc:view-controller>`配置用于替代一些没有业务逻辑的Controller，例如首页、错误页面等。当用户访问配置的URL时，框架将直接匹配到对应的视图，而无需再经过其他控制器的处理。
-  >
-  > 但是要注意了：如果加了该标签，那么它**会影响@RequestMapping注解**，此时**一定要加注解驱动标签`<mvc:annotaion-drivern>`**
+   ...
 
-- ##### 访问静态资源：（处理静态视图资源，不经过视图解析器，无法访问WEB-INF下的资源）
+#### 实现视图机制的核心类与核心接口
 
-  > 在之前学的Servlet中，我们没有说为什么url可以直接访问WEB-INF外的静态资源。实际上，Tomcat帮我们内置了一个处理静态资源的Servlet，在它的web.xml中有一个写好的Servlet叫`DefaultServlet`，它启动时就初始化了，urlPattern设置的是`/`，所以会处理所有的未映射的资源（除了jsp，jsp是servlet，所以会自动注册在web.xml中）。它可以配置一些初始化参数，如：input表示读的资源的最大值，fileEncoding表示读静态资源所采用的编码方式。
+- `DispatcherServlet`类（中央调度器）：它负责接收前端过来的所有请求，根据URL匹配后调用相应的控制器方法，执行后返回一个`ModelAndView`对象。~~之后是处理视图相关的~~
 
-  > 当项目中将`DispatcherServlet`的urlPattern设置为`/`，那么它就覆盖了Tomcat的默认的DefaultServlet，此时访问静态资源一定会出问题（动态资源没问题，因为@RequestMapping注解设置了动态资源的映射关系）。那怎么办呢？
+- `ViewResolver`接口（视图解析器）：所有的视图类都需要实现该接口。它的作用是将物理视图名转换为逻辑视图名，并最终返回一个`View`接口对象。
 
-  - 方式1：（启用tomcat服务器中的DefaultServlet）
+- `View`接口（视图）：它负责将模型数据`Model`渲染为视图格式（HTML），并最终将生成的视图（HTML）响应给客户端（通过`render()`）。
 
-    ```xml
-    <!-- 重新启用tomcat中的默认Servlet来处理静态资源 -->
-    <mvc:default-servlet-handler/>
+#### Spring MVC中的转发和重定向
+
+Spring MVC框架将原来Servlet中的转发和重定向进行了封装，可以使用简化版的转发和重定向：`forward:`和`redirect:`。它们的特点是：不和视图解析器一同工作，相当于项目中没有配置视图解析器。常用于**跳过视图解析器对路径的拼接**。
+
+Spring MVC中，**默认的资源跳转方式是转发**。我们之前的方法中如果指定了视图的逻辑路径，那么会通过转发的方式跳转过去。并且会使用配置的视图解析器来解析这个逻辑路径。
+
+我们也可以在URL前加上`forward:`，显示指定使用`InternalResourceView`进行资源的转发。这样就不会带上视图解析器中的URL前缀和后缀了。
+
+URL前加上`redirect:`表示使用`RedirectView`这个视图，它是专门做资源重定向的。同样它也不会带上视图解析器配置的前后缀。
+
+注意：重定向方式跳转时，`ModelAndView`中的数据是放在了GET请求的URL中了。这样重定向也可以携带数据。但是重定向不可以直接访问WEB-INF下的资源。
+
+#### 视图控制器
+
+我们之前将JSP放在了WEB-INF下，被保护起来了，此时不能直接访问了，必须通过`DispatcherServlet`的转发才行。
+
+但是通过它访问还需要写控制器方法、通过控制器返回视图名才能跳转到JSP页面，很麻烦。有没有更好的方式？
+
+我们可以在Spring MVC的配置文件中，通过配置**视图控制器**标签来做到这一点：
+
+```xml
+<mvc:view-controller path="/test" view-name="index.jsp">
+```
+
+它相当于写了一个控制器方法帮我们对JSP视图进行了转发。
+
+`path`和`view-name`属性用于配置，将某个URL直接映射到特定的视图上，不再经过控制器方法。注意：其中的视图名是逻辑名称，会拼接上视图解析器的前后缀的。
+
+一般情况下`<mvc:view-controller>`用于替代一些没有业务逻辑的控制器方法，例如首页、错误页面等。当用户访问配置的URL时，框架将直接匹配到对应的视图，而无需再经过其他控制器方法的处理。
+
+但是要注意：如果加了该标签，那么**它会影响`@RequestMapping`注解**，此时**一定要加注解驱动标签`<mvc:annotation-drivern>`**。
+
+> 更本质的说法：**视图控制器需要 `RequestMappingHandlerMapping` 存在**。`<mvc:annotation-driven/>` 是注册它的最常见方式，不是唯一方式。
+
+## 静态资源的访问
+
+：（处理静态视图资源，不经过视图解析器，无法访问WEB-INF下的资源）
+
+我们知道，Tomcat帮我们内置了一个处理静态资源的`DefaultServlet`，它的urlPattern是`/`。如果你想让`DispatcherServlet`负责处理所有的请求（包括静态资源），那么也可以将它的urlPattern设置为`/`，覆盖掉`DefaultServlet`，此时访问静态资源一定会出问题（动态资源没问题，因为`@RequestMapping`注解设置了动态资源的映射关系）。怎么办呢？通常会这样做：
+
+1. 重新启用Tomcat服务器中的`DefaultServlet`：
+
+   ```xml
+   <!-- 重新启用tomcat中的默认Servlet来处理静态资源 -->
+   <mvc:default-servlet-handler/>
+   ```
+
+   加了之后，底层框架会创建一个`DefaultServletHttpRequestHandler`控制器对象，中央调度器找不到资源发生404时，会将请求转发给该对象，由它转发给Tomcat的`DefaultServlet`去处理。
+
+   > 同样，`<mvc:default-servlet-handler>`和`@RequestMapping`有冲突，必须加上注解驱动标签。
+
+   但是这种方式不太好，因为它依赖了Tomcat服务器中的类，如果项目移植到其他服务器上可能就不行了。因此不推荐。
+
+2. （推荐）配置静态资源标签：
+
+   ```xml
+   <!-- 配置静态资源处理，mapping指定访问的url，location是资源在本地的地址；可以有多个 -->
+   <mvc:resources mapping="/static/**" location="/static/"/>
+   ```
+
+   `<mvc:resources>`的`mapping`指定访问的URL，`location`指定静态资源的地址。该标签可以配置多个。
+
+   加了之后底层框架会实例化一个`ResourceHttpRequestHandle`控制器对象来专门负责静态资源的处理。
+
+   > 同样它也和`@RequestMapping`有冲突需要加注解驱动标签。
+
+这样的话，程序中所有的请求都由框架来处理了。
+
+## RESTful接口
+
+- 到目前为止，我们的请求路径是这样的格式：`uri?name1=value1&name2=value2&name3=value3`
+
+- 其实除了这种方式，还有另外一种格式的请求路径，格式为：`uri/value1/value2/value3`，我们将这样的请求路径叫做**RESTful**风格的请求路径。RESTful风格的请求路径在现代的开发中使用较多。
+
+  - 普通的请求路径：http://localhost:8080/springmvc/login?username=admin&password=123&age=20
+  - RESTful风格的请求路径：http://localhost:8080/springmvc/login/admin/123/20
+
+- RESTful的路径中没有动词，只有操作的资源（名词），具体对这些资源做的是增/删/改/查，是由请求方式来决定的。
+
+  - GET是查，POST是增，DELET是删，PUT/PATCH是改（改局部）
+  - 通过请求方式和资源url，以及在路径url后的资源标识，就可以完成对某个资源的操作。
+  - 而且对资源操作成功还是失败，一定要与HTTP的响应状态码保持一致，成功就要返回是200状态码。
+
+- 如果使用RESTful风格的请求路径，在控制器方法中应该如何获取请求路径中的数据呢？用Spring MVC中支持的`{}`占位符，如：
+
+  - 前端的rest风格的url：`/testRESTful/1/zhangsan/20`
+
+  - 后端RequestMapping中：`@RequestMapping(value="/testRESTful/{id}/{username}")`，这样任何以`/testRESTful`开头的url都能够匹配上该处理器方法。
+
+  - 程序中获取：
+
+    ```java
+    public String testRESTful(@PathVariable("id") int id, @PathVariable("username") String username){
+    	System.out.println(id + "," + username + "," + age);
+    	return "testRESTful";
+    }
     ```
 
-    > 加了之后，底层框架会创建一个`DefaultServletHttpRequestHandler`控制器对象，中央调度器找不到资源发生404时，会将请求默认转发给该对象，由它转发给tomcat的DefaultServlet去处理。（同样，**`<mvc:default-servlet-handler>`标签和@RequestMapping有冲突，所以也必须加上注解驱动标签**）
-    > 但是这种方式不太好，因为它要依赖tomcat服务器写好的类，如果项目移植到其他服务器上就不行了，还有一种办法：
+- 如果是普通的Servlet程序，那么就只能手动判断了。先确定哪部分是数据，哪部分是路径，后端程序需要手动截取字符串来获取数据。
 
-  - （推荐）方式2：（配置静态资源标签`<mvc:resources>`）
+- **Ant风格的url**：Spring MVC中的路径支持模糊匹配，我们把这种模糊匹配称之为Ant风格。路径中的通配符包括
 
-    ```xml
-    <!-- 配置静态资源处理，mapping指定访问的url，location是资源在本地的地址；可以有多个 -->
-    <mvc:resources mapping="/static/**" location="/static/"/>
-    ```
-
-    > 加了之后底层框架会实例化一个`ResourceHttpRequestHandle`控制器对象来专门负责静态资源的处理。同样也和@RequestMapping有冲突**需要加注解驱动标签**。
-
-  
-  ##### 这样的话，程序中所有资源的请求都由我们的mvc框架来负责了。
-
-------
-
-### RESTful编程风格
+  - `?`：代表任意1个字符（不包括`?`和`/`）
+  - `*`：代表任意n个任意字符（不包括`?`和`/`）
+  - `**`：代表表示任意一层或多层目录，就是说路径中可以出现路径分隔符`/`和`?`（注意：`**`通配符在使用时，左右只能是`/`）
 
 ##### RESTFul是什么：
 
@@ -664,9 +820,7 @@ JavaWeb开发底层都是Servlet在处理的请求。同样，Spring MVC中也�
 
 ###### 这样就可以在@RequestMapping中通过method = RequestMethod.PUT来处理PUT请求了
 
-------
-
-### 关于Http消息转换器接口HttpMessageConverter
+## 关于Http消息转换器接口HttpMessageConverter
 
 > 这是Spring MVC中一个很重要的接口，其实之前一直都在用它只是没有详细讲。它是做http消息转换的，其中不同的实现类实现了不同数据格式的转换。接口下的实现类有：（默认用的是`StringHttpMessageConverter`）
 
@@ -840,9 +994,7 @@ public class UserController {
 }
 ```
 
-------
-
-### 文件上传与下载
+## 文件上传与下载
 
 - ##### 文件上传：
 
@@ -956,9 +1108,7 @@ public class UserController {
   }
   ```
 
-------
-
-### 异常处理
+## 异常处理
 
 ##### 关于异常处理器：
 
@@ -1042,9 +1192,7 @@ public class UserController {
 
 > 对于没有被捕获的异常，可以在`web.xml`中通过配置`<error-page>`标签来设置处理方式，不至于服务器报错停掉。
 
-------
-
-### 拦截器（HandlerInterceptor）
+## 拦截器（HandlerInterceptor）
 
 - ##### 拦截器概述：
 
@@ -1112,9 +1260,7 @@ public class UserController {
 
   - ###### 只要有一个拦截器`preHandle()`返回false，所有的`postHandle()`都不执行。但返回false的拦截器的前面的拦截器，会逆序在视图渲染后执行`afterCompletion()`方法。
 
-------
-
-### SSM整合开发（xml）
+## SSM整合开发（XML）
 
 1. 创建包结构：![image-20240409195649888](./assets/image-20240409195649888.png)
 
@@ -1272,9 +1418,7 @@ public class UserController {
    </beans>
    ```
 
-------
-
-### SSM整合开发（全注解）
+## SSM整合开发（全注解）
 
 - ##### `web.xml`文件的替代：
 
@@ -1289,7 +1433,7 @@ public class UserController {
   >           // 创建 Spring 应用程序上下文
   >           AnnotationConfigWebApplicationContext springContext = new AnnotationConfigWebApplicationContext();
   >           springContext.register(SpringConfig.class);
-  >       
+  >               
   >           // 配置 Spring MVC 的中央调度器 DispatcherServlet
   >           AnnotationConfigWebApplicationContext mvcContext = new AnnotationConfigWebApplicationContext();
   >           //让SpringMVC容器拿到ServletContext对象
@@ -1298,7 +1442,7 @@ public class UserController {
   >           ServletRegistration.Dynamic servlet = servletContext.addServlet("dispatcherServlet", new DispatcherServlet(mvcContext));
   >           servlet.setLoadOnStartup(1);
   >           servlet.addMapping("/");
-  >       
+  >               
   >           // 配置字符编码过滤器
   >           FilterRegistration.Dynamic filter = servletContext.addFilter("characterEncodingFilter", CharacterEncodingFilter.class);
   >           filter.setInitParameter("encoding", "UTF-8");

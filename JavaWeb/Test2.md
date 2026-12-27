@@ -162,9 +162,9 @@
   
   - #### 关于`DefaultServlet`
   
-    - 其实Tomcat服务器启动时会默认创建一个`DefaultServlet`实例，它的`url-pattern`是`/`，因此它可以处理所有的静态资源（除了jsp）的请求，被称为默认的Servlet，通常用于兜底。因此一般静态资源我们都不会在url-pattern中进行配置。
-    - 当用户发起一个请求后，Tomcat会拿着URL前去一一匹配，当配置的所有url-pattern都匹配不上时，此时就会匹配上`DefaultServlet`配置的`/`，最后转给 `DefaultServlet` 默认的Servlet去处理该url请求的资源。
-    - Tomcat全局配置文件中，默认配置了一个专门处理JSP的Servlet（JspServlet），它的url-pattern是`*.jsp`和`*.jspx`。
+    - 其实Tomcat服务器启动时会默认创建一个`DefaultServlet`实例，它的`url-pattern`是`/`，因此它可以处理所有的静态资源（除了jsp）的请求，被称为默认的Servlet，通常用于兜底。因此静态资源的URL不需要手动在`url-pattern`中配置了。
+    - 当用户发起一个请求后，Tomcat会拿着URL前去一一匹配，当配置的所有`url-pattern`都匹配不上时，此时就会匹配上`DefaultServlet`配置的`/`，最后转给 `DefaultServlet` 默认的Servlet去处理该URL请求的资源。
+    - Tomcat全局配置文件中，默认配置了一个专门处理JSP的Servlet（JspServlet），它的`url-pattern`是`*.jsp`和`*.jspx`。
     - Servlet 的 URL Pattern 匹配优先级规则遵循**精确路径匹配**、**最长路径前缀匹配**。因此有处理JSP资源的Servlet，所以JSP不会交给`DefaultServlet`去处理。（在全局配置`web.xml`中查看）
     
     **注意**：关于`url-pattern`的设置。
@@ -712,7 +712,7 @@
       - `String getCharacterEncoding()`：获取请求头`Content-Type`中`charset`设置的字符编码
       - `int getContentLength()`：获取请求体的内容长度，单位字节
       - `String getContentType()`：获取请求头`Content-Type`的内容类型（MIME类型）
-      - `void setCharacterEncoding(String env)`：覆盖本次请求中`Content-Type`设置的内容类型。这将会影响服务器解析请求体内容，所使用的解码方式
+      - `void setCharacterEncoding(String env)`：用所设定的字符编码来解析请求体中的呢绒。这将覆盖本次请求中`Content-Type`中设置的字符集。（唯一的set方法）
       - `String getRemoteAdder()`：用户浏览器的ip地址
       - `int getRemotePort()`：用户浏览器的端口号
       - `int getLocalPort()`：本地服务器的端口号
@@ -776,7 +776,7 @@
         
         响应前，先用上面代码设置下响应头，给出响应内容采用的字符编码，就可以了。
         
-        **注意**：不推荐用`response.setCharacterEncoding()`设置我们响应内容所采用的字符集，因为如果前端换环境了，还是会乱码。正确的方式就是通过`Content-Type`响应体告诉浏览器，响应内容的字符集是什么就行了。
+        **注意**：不推荐只用`response.setCharacterEncoding()`设置我们响应内容所采用的字符集，因为如果前端换环境了，还是会乱码。正确的方式就是通过`Content-Type`响应体告诉浏览器，响应内容的字符集是什么就行了。
         
         **建议**：响应时，先显式的通过`response.setCharacterEncoding()`设置自己响应内容所采用的编码方式，然后再`setContentType`告诉用户浏览器内容所采用的编码方式是什么。
   
