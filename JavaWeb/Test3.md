@@ -447,7 +447,7 @@
       
       ![三层架构2.png](./assets/1661705344624-6307d23b-2ab1-4916-a234-b1a8503530bc.webp)
   
-  - #### Servlet做文件上传
+  - #### Servlet处理文件上传
   
     1. ##### 前端：
   
@@ -536,7 +536,7 @@
        >
        > 1. 手撕 HTTP 协议（极度折磨）
        >
-       >    你可以通过 `request.getInputStream()` 获取到那个原始的、混合着乱码的输入流。然后，你需要自己编写几百行代码，去按行读取流，匹配 `------WebKitFormBoundary` 边界符，解析 Header，截取二进制数据，自己处理临时文件...  *这就是 Servlet 3.0 出现之前，Java 程序员每天在干的事情。*
+       >    你可以通过 `request.getInputStream()` 获取到那个原始的、混合着乱码的输入流。然后，你需要自己编写几百行代码，去按行读取流，匹配 `------WebKitFormBoundary` 边界符，解析 Header，截取二进制数据，自己处理临时文件...  *这就是 Servlet 3.0 之前，Java 程序员每天在干的事情。*
        >
        > 2. 引入第三方 Jar 包（如 Commons FileUpload）
        >
@@ -569,6 +569,8 @@
        	}
        }
        ```
+    
+    注意：无论前端用的`<form>`、还是JS的`FormData`来做文件上传，**只要请求体的`Content-Type`类型是 `multipart/form-data`，Java后端都需要启用 `multipart` 这种方式来解析处理**。 但如果你不用 `multipart`，而是用别的传输格式（比如 `application/octet-stream` 或 JSON + base64），那就**不需要** `multipart-config`这种方式。
 
 ------
 

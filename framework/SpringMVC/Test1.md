@@ -147,6 +147,10 @@ JavaWeb开发底层都是Servlet在处理的请求。同样，Spring MVC中也�
    </project>
    ```
 
+   引入了`spring-webmvc`依赖后，会关联引入`spring-context`的依赖，这正如之前所说，Spring Framework框架是Spring家族的基础框架，其他框架都以其为基础衍生出来的。
+
+   <img src="./assets/image-20261230215402528.png" alt="image-20261230215402528" style="zoom:50%;" />
+
 2. 类路径下新建`springmvc.xml`配置文件，并配置包扫描，扫描`com.itheima.controller`包：（文件名、位置都不是必须的）
 
    ```xml
@@ -321,7 +325,7 @@ JavaWeb开发底层都是Servlet在处理的请求。同样，Spring MVC中也�
      >
      > `@RequestMapping(value="/login",headers={"Referer!=http://localhost:8080/springmvc/", "Host"})`表示：请求头信息中必须包含`Referer`和`Host`，并且`Referer`的值不等于`http://localhost:8080/springmvc/`，才能与当前方法匹配。
 
-   这里处理器方法的返回值为`ModelAndView`，是Spring MVC框架中、用于封装本次请求结果的类。包括：
+   这里控制器方法的返回值为`ModelAndView`，是Spring MVC框架中、用于封装本次请求结果的类。包括：
 
    - `Model`：数据。要放到`request`请求域中的数据。
    - `View`：视图。要响应给用户的页面，比如JSP。
@@ -442,34 +446,35 @@ Spring MVC提供了`CharacterEncodingFilter`字符编码过滤器，通过配置
 
 > 他底层也是通过`req.setCharacterEncoding()`和`resp.setCharacterEncoding()`来完成的。
 
-## 处理器方法的参数和返回值
+## 控制器方法的参数和返回值
 
-#### 处理器方法的参数
+#### 控制器方法的参数
 
-处理器方法的形参可以接收以下4种类型参数，这些参数会在处理器方法被调用时自动赋值：
+控制器方法的形参可以接收以下4种类型参数，这些参数会在控制器方法被调用时自动赋值：
 
 - `HttpServletRequest`
 - `HttpServletResponse`
 - `HttpSession`
-- URL后携带的查询字符串
-- 还可以接收其他类型值，后面再说...
+- URL后携带的查询字符串（`?K=V&K=V`格式）、HTTP的请求头、请求体中`K=V&K=V`格式的字符串
 
-其中前3种相当于还是原生的Servlet的API，不建议使用。因为不方便对处理器方法做单元测试，而且我们既然用了框架，为什么还要用Servlet的原生API呢？
+还可以接收其他类型和格式的值，后面再说...
 
-所以我们重点学习，处理器方法的第四种参数。
+其中前3种相当于还是原生的Servlet的API，不建议使用。因为不方便对控制器方法做单元测试，而且我们既然用了框架，为什么还要用Servlet的原生API呢？
 
-1. 定义形参来逐个接收URL中的查询参数：这种方式要求**形参名要和URL参数的KEY保持一致**。
+因此这里我们重点学习控制器方法的第四种参数。
 
-   - 类型必须对应上，否则在将URL的`String`类型值转为参数时就会出现`ClassCastException`。建议用包装类型接收，参数没有的话也不会报400错误。也可以设置为`String`类型来接收任何参数，因为URL查询字符串本质就是`String`，用它接收不用类型转换。
-   - 如果参数名不一致，那么可以在参数前面加`@RequestParam("key")`注解指定URL中的参数KEY。该注解除了`value`属性还有布尔类型属性`required`，默认值`true`表示参数必须有，没有就报错。还有`defaultValue`属性当前端没有该参数时给形参赋默认值。
-   - `@RequestHeader(value="Refer")`注解可以将请求头映射到形参上。类似于`@RequestParam`注解，它也有三个属性`value`、`required`、`defaultValue`。
-   - `@CookieValue()`注解可以将请求头中的Cookie数据映射到形参上，同样有这三个属性`value`、`required`、`defaultValue`。
+1. 定义形参来逐个接收：这种方式要求**形参名要和参数的KEY保持一致**。
 
-2. POJO对象接收（常用）：这种方式要求该POJO类的属性名和URL参数的KEY相同，且要提供setter、getter方法。此时处理器方法的形参定义为该POJO类型，框架会将URL参数解析后封装成POJO对象传进去。注意：这种方式不能用`@RequestParam`注解
+   - 类型必须对应上，否则在将`String`类型值转为参数时就会出现`ClassCastException`。建议用包装类型接收，参数没有的话也不会报400错误。也可以设置为`String`类型来接收任何参数。
+   - 如果参数名不一致，那么可以**在参数前面加`@RequestParam("key")`注解指定参数的KEY**。该注解除了`value`属性还有布尔类型属性`required`，默认值`true`表示参数必须有，没有就报错。还有`defaultValue`属性当前端没有该参数时给形参赋默认值。
+   - **`@RequestHeader(value="Refer")`注解可以将请求头映射到形参上**。类似于`@RequestParam`注解，它也有三个属性`value`、`required`、`defaultValue`。
+   - **`@CookieValue()`注解可以将请求头中的Cookie数据映射到形参上**，同样有这三个属性`value`、`required`、`defaultValue`。
+
+2. POJO对象接收（常用）：这种方式要求该POJO类的属性名和参数的KEY相同，且要提供setter、getter方法。此时控制器方法的形参定义为该POJO类型，框架会将参数解析后封装成POJO对象传进去。注意：这种方式不能用`@RequestParam`注解
 
 3. 日期处理：（启用注解驱动标签，参数前使用`@DateTimeFormat`注解）
 
-   如果前端提交过来一个日期字符串，处理器方法上是不能直接用`Date`类型来接收的。若日期格式匹配上了还好，格式匹配不上就会出问题。怎么能让前端提交过来的日期字符串，用`Date`类型成功匹配接收呢？
+   如果前端提交过来一个日期字符串，控制器方法上是不能直接用`Date`类型来接收的。若日期格式匹配上了还好，格式匹配不上就会出问题。怎么能让前端提交过来的日期字符串，用`Date`类型成功匹配接收呢？
 
    形参前使用`@DateTimeFormat`注解定义日期的转换格式：
 
@@ -500,21 +505,21 @@ Spring MVC提供了`CharacterEncodingFilter`字符编码过滤器，通过配置
    }
    ```
 
-#### 处理器方法的返回值
+#### 控制器方法的返回值
 
-处理器方法中可以返回以下类型的值，它们对应了不同的场景：（其实无论哪种，最终的返回值都是`ModelAndView`对象）
+控制器方法中可以返回以下类型的值，它们对应了不同的场景：（其实无论哪种，最终的返回值都是`ModelAndView`对象）
 
-- `ModelAndView`：这种方式在转发页面的同时，还可以携带数据。
+- `ModelAndView`：返回视图和数据。其中数据会放在请求域中，在与逻辑视图（视图模板）一块处理后返回给用户最终的页面（HTML）。这种方式在转发页面的同时，还可以携带数据。
 
-  > 如果页面和数据只需要使用一个，此时用这个作为返回值就有点浪费了，用下面的方式更为合适。但是最终处理器方法的返回值还是会被封装为该对象。
+  > 如果页面和数据只需要使用一个，此时用这个作为返回值就有点浪费了，用下面的方式更为合适。但是最终控制器方法的返回值还是会被封装为该对象。
 
-- `String`：这种方式只进行资源转发，不会携带数据。
+- `String`：返回一个逻辑视图名称。这种方式只进行资源的转发，不携带数据，即不会将数据放在请求体中。
 
   > 当然也可以手动在请求域中添加数据`req.setAttribute("key", value)`，不过一般不会这么麻烦的方式。
 
 - `void`（了解）：其实也可以不返回任何值，就纯粹通过`req`和`resp`对象来自行处理请求的转发、响应。此时返回值可以用`void`。
 
-- 还有其他的方式，后面再说...
+还有其他的返回值，后面再说...
 
 ## Spring MVC中使用域对象
 
@@ -524,7 +529,7 @@ Spring MVC中使用`request`域有以下几种方式：
 
 1. 使用原生Servlet API方式。通过调度器方法的形参中传过来的`request`对象来使用。
 
-2. 使用`Model`接口。处理器方法中还可以接收`Model`对象，往`Model`对象中放数据就相当于放在了`request`请求域中。
+2. 使用`Model`接口。控制器方法中还可以接收`Model`对象，往`Model`对象中放数据就相当于放在了`request`请求域中。
 
    ```java
    @RequestMapping("/testModel")
@@ -535,7 +540,7 @@ Spring MVC中使用`request`域有以下几种方式：
    }
    ```
 
-3. 使用`ModelMap`接口。处理器方法中还可以接收`ModelMap`对象，往`ModelMap`对象中放数据就相当于放在了`request`请求域中。
+3. 使用`ModelMap`接口。控制器方法中还可以接收`ModelMap`对象，往`ModelMap`对象中放数据就相当于放在了`request`请求域中。
 
    ```java
    @RequestMapping("/testModelMap")
@@ -546,7 +551,7 @@ Spring MVC中使用`request`域有以下几种方式：
    }
    ```
 
-4. 使用`Map`接口。处理器方法中还可以接收一个`Map`，往`Map`中放数据就相当于放在了`request`请求域中。
+4. 使用`Map`接口。控制器方法中还可以接收一个`Map`，往`Map`中放数据就相当于放在了`request`请求域中。
 
    ```java
    @RequestMapping("/testMap")
@@ -561,7 +566,7 @@ Spring MVC中使用`request`域有以下几种方式：
 
 5. 返回`ModelAndView`对象。（上面说过了，除了转发还可以往`request`请求域名中存放数据）
 
-其实执行完处理器方法后，框架最终还是将方法返回的视图名、请求域中的数据，封装为`ModelAndView`对象返回给了`DispatcherServlet`中央调度器。
+其实执行完控制器方法后，框架最终还是将方法返回的视图名、请求域中的数据，封装为`ModelAndView`对象返回给了`DispatcherServlet`中央调度器。
 
 #### session域
 
@@ -670,8 +675,6 @@ URL前加上`redirect:`表示使用`RedirectView`这个视图，它是专门做�
 
 ## 静态资源的访问
 
-：（处理静态视图资源，不经过视图解析器，无法访问WEB-INF下的资源）
-
 我们知道，Tomcat帮我们内置了一个处理静态资源的`DefaultServlet`，它的urlPattern是`/`。如果你想让`DispatcherServlet`负责处理所有的请求（包括静态资源），那么也可以将它的urlPattern设置为`/`，覆盖掉`DefaultServlet`，此时访问静态资源一定会出问题（动态资源没问题，因为`@RequestMapping`注解设置了动态资源的映射关系）。怎么办呢？通常会这样做：
 
 1. 重新启用Tomcat服务器中的`DefaultServlet`：
@@ -704,165 +707,195 @@ URL前加上`redirect:`表示使用`RedirectView`这个视图，它是专门做�
 
 ## RESTful接口
 
-- 到目前为止，我们的请求路径是这样的格式：`uri?name1=value1&name2=value2&name3=value3`
+#### 关于RESTful风格的URL
 
-- 其实除了这种方式，还有另外一种格式的请求路径，格式为：`uri/value1/value2/value3`，我们将这样的请求路径叫做**RESTful**风格的请求路径。RESTful风格的请求路径在现代的开发中使用较多。
+到目前为止，我们的请求路径是这样的：`http://localhost:8080/springmvc/login?username=admin&password=123&age=20`。
 
-  - 普通的请求路径：http://localhost:8080/springmvc/login?username=admin&password=123&age=20
-  - RESTful风格的请求路径：http://localhost:8080/springmvc/login/admin/123/20
+除了这种格式的URL，其实还有另外一种**RESTful**风格的请求路径：`http://ip:port/uri/value1/value2/value3`。相较于传统的URL格式，RESTful风格的URL在现代开发中使用的也很多。
 
-- RESTful的路径中没有动词，只有操作的资源（名词），具体对这些资源做的是增/删/改/查，是由请求方式来决定的。
+RESTful的全称是 Representational State Transfer（表述性状态转移）。简称REST。
 
-  - GET是查，POST是增，DELET是删，PUT/PATCH是改（改局部）
-  - 通过请求方式和资源url，以及在路径url后的资源标识，就可以完成对某个资源的操作。
-  - 而且对资源操作成功还是失败，一定要与HTTP的响应状态码保持一致，成功就要返回是200状态码。
+- 表述性（Representational）是：URI + 请求方式。
+- 状态（State）是：服务器端的数据。
+- 转移（Transfer）是：变化。
+- 表述性状态转移是指：通过 URI + 请求方式 来控制服务器端数据的变化。
 
-- 如果使用RESTful风格的请求路径，在控制器方法中应该如何获取请求路径中的数据呢？用Spring MVC中支持的`{}`占位符，如：
+#### 获取RESTful风格URL中的数据
 
-  - 前端的rest风格的url：`/testRESTful/1/zhangsan/20`
+RESTful风格的URL中没有动作（动词），只有被操作的资源（名词）。具体对这些资源的动作（增/删/改/查），是由请求方式决定的。GET是查，POST是增，DELET是删，PUT/PATCH是改（改局部）。
 
-  - 后端RequestMapping中：`@RequestMapping(value="/testRESTful/{id}/{username}")`，这样任何以`/testRESTful`开头的url都能够匹配上该处理器方法。
+这样通过请求方式和资源URL的配合，就可以说明对某个资源的操作了。并且对资源操作成功还是失败，一定要与HTTP的响应状态码保持一致，成功要返回200、失败返回对应的失败状态码。
 
-  - 程序中获取：
+如果我们使用RESTful风格的URL，那么在控制器方法中应该如何获取URL中的数据呢？
 
-    ```java
-    public String testRESTful(@PathVariable("id") int id, @PathVariable("username") String username){
-    	System.out.println(id + "," + username + "," + age);
-    	return "testRESTful";
+通过Spring MVC中的`{}`占位符。例如：
+
+前端的URL为：`http://localhost:8080/testRESTful/1/zhangsan/20`
+
+后端控制器方法上，可以在请求注解中使用占位符来定义URL中的数据部分：
+
+```java
+@RequestMapping("/testRESTful/{id}/{username}")
+```
+
+> 注意：任何以`/testRESTful`开头的URL都能够匹配上该控制器方法。
+
+最终在Java程序中，通过注解`@PathVariable("KEY")`来获取URL中定义的数据部分：
+
+```java
+public String testRESTful(@PathVariable("id") int id, @PathVariable("username") String username){
+    System.out.println(id + "," + username + "," + age);
+    return "testRESTful";
+}
+```
+
+> 如果是在普通的JavaWeb项目中，则只能手动截取字符串来获取URL中的数据了。
+
+#### Ant风格的URL
+
+Spring MVC中的URL支持Ant风格的模糊匹配，路径中的通配符包括：
+
+- `?`：代表任意1个字符（不包括`?`和`/`）
+- `*`：代表任意n个任意字符（不包括`?`和`/`）
+- `**`：代表表示任意一层或多层目录，包括`/`和`?`（注意：`**`通配符在使用时，左右只能是`/`）
+
+#### 如何发送PUT/DELETE请求？
+
+通常情况下，HTML表单元素并不能发送PUT方式的请求。要发送PUT请求只能通过JS的`XMLHttpRequest`对象，将请求方法设置为PUT后发送给后端服务器。
+
+还有一种方式可以发送PUT请求：定义一个POST方式的Form表单，放一个`hidden`类型的`<input>`，然后将该`<input>`控件的`name`设为`_method`，`value`设为`PUT`。然后再通过后端设置的过滤器，将数据中带有`_method`数据的都拦截住，然后将该请求的`getMethod()`值改为`PUT`之后再转发给下一个Servlet。这样Servlet获取的请求方式就是`PUT`方式。相当于骗了后端程序，不过需要过滤器的支持。
+
+```java
+import javax.servlet.*;
+import javax.servlet.annotation.WebFilter;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletRequestWrapper;
+import java.io.IOException;
+
+@WebFilter("/*")
+public class HiddenHttpMethodFilter implements Filter {
+
+    private static final String METHOD_PARAM = "_method";
+
+    @Override
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+            throws IOException, ServletException {
+
+        HttpServletRequest req = (HttpServletRequest) request;
+
+        // 只有 POST 请求才需要转换
+        if ("POST".equalsIgnoreCase(req.getMethod())) {
+            String method = req.getParameter(METHOD_PARAM);
+
+            if (method != null && !method.trim().isEmpty()) {
+                // 包装请求：重写 getMethod()
+                HttpServletRequestWrapper wrapper = new HttpServletRequestWrapper(req) {
+                    @Override
+                    public String getMethod() {
+                        return method.toUpperCase();   // 返回 PUT / DELETE / PATCH
+                    }
+                };
+                chain.doFilter(wrapper, response);
+                return;
+            }
+        }
+
+        chain.doFilter(request, response);
     }
-    ```
 
-- 如果是普通的Servlet程序，那么就只能手动判断了。先确定哪部分是数据，哪部分是路径，后端程序需要手动截取字符串来获取数据。
+    @Override
+    public void init(FilterConfig filterConfig) {}
 
-- **Ant风格的url**：Spring MVC中的路径支持模糊匹配，我们把这种模糊匹配称之为Ant风格。路径中的通配符包括
-
-  - `?`：代表任意1个字符（不包括`?`和`/`）
-  - `*`：代表任意n个任意字符（不包括`?`和`/`）
-  - `**`：代表表示任意一层或多层目录，就是说路径中可以出现路径分隔符`/`和`?`（注意：`**`通配符在使用时，左右只能是`/`）
-
-##### RESTFul是什么：
-
-> - RESTFul是`WEB服务接口`的一种设计风格。RESTFul定义了一组约束条件和规范，可以让`WEB服务接口`更加简洁、易于理解、易于扩展、安全可靠。
->
-> - RESTFul对一个`WEB服务接口`都规定了哪些东西？
->
->   - 对请求的URL格式有约束和规范（重点）
->
->   - 对HTTP的请求方式有约束和规范（重点）
->
->   - 对请求和响应的数据格式有约束和规范
->
->   - 对HTTP状态码有约束和规范
->
->   - 等 ......
->
-> - REST对请求方式的约束是这样的：
->
->   - 查询必须发送GET请求
->
->   - 新增必须发送POST请求
->
->   - 修改必须发送PUT请求
->
->   - 删除必须发送DELETE请求
->
-> - REST对URL的约束是这样的：
->
->   - 传统的URL：get请求，/springmvc/getUserById?id=1
->
->   - REST风格的URL：get请求，/springmvc/user/1
->   - 传统的URL：get请求，/springmvc/deleteUserById?id=1
->   - REST风格的URL：delete请求, /springmvc/user/1
->
-> - RESTFul对URL的约束和规范的核心是：通过采用**不同的请求方式**+**URL**来确定WEB服务中的资源。
->
-> - **RESTful 的英文全称是 Representational State Transfer（表述性状态转移）。简称REST。**
->
->   - 表述性（Representational）是：URI + 请求方式。
->   - 状态（State）是：服务器端的数据。
->   - 转移（Transfer）是：变化。
->   - 表述性状态转移是指：通过 URI + 请求方式 来控制服务器端数据的变化。
-
-##### 怎么发送PUT/DELETE请求？
-
-> - 通常情况下，HTML表单元素并不直接支持PUT请求。因此，要发送PUT请求，一般需要通过JS来发送。可以使用JS中的XMLHttpRequest对象，然后设置请求方法为PUT，再发送请求到后端服务器。
-> - 还有一种发送PUT请求的方式，它类似于骗了后端服务器。这种方式是在表单中新增隐藏域控件，name设置为`_method`，value指定为put，然后通过后端设置的过滤器，将数据中带有`_method`数据的都拦截住，然后将该请求的`getMethod()`值改为put，再交给servlet。这样servlet查看过来的请求的方式发现就变成了put方式。相当于骗了后端程序，不过需要过滤器的支持。
-> - 好消息：springmvc中给我们提供了这样个过滤器，直接用，前端form只要提交的数据带有_method就行。该过滤器要求：
->   1. 首先你必须是一个POST请求。
->   2. 在前端发送POST请求的时候，url中必须携带这样的数据：xxx/xx?_method=PUT&key=value...
->   3. 在web.xml文件注册Spring MVC提供的过滤器：`HiddenHttpMethodFilter`隐藏的HTTP请求方式过滤器
-
-```HTML
-<form action="/api/user" method="post">
-    <!-- 隐藏域的方式提交数据：_method=PUT -->
-    <input type="hidden" name="_method" value="PUT">
-    用户名：<input type="text" name="username"><br>
-</form>
+    @Override
+    public void destroy() {}
+}
 ```
 
-```xml
-<!-- web.xml注册过滤器，使用springmvc中写好的，隐藏的HTTP请求方式过滤器 -->
-<filter>
-    <filter-name>hiddenHttpMethodFilter</filter-name>
-    <filter-class>org.springframework.web.filter.HiddenHttpMethodFilter</filter-class>
-</filter>
-<filter-mapping>
-    <filter-name>hiddenHttpMethodFilter</filter-name>
-    <url-pattern>/*</url-pattern>
-</filter-mapping>
-```
+好消息：Spring MVC已经提供了这个过滤器，可以直接用，前端Form表单提交的数据带有_method就行了。
 
-> **注意事项：**
->
-> 该过滤器的路径`/*`和字符编码过滤器冲突了，所以他们俩谁在上面谁先执行。那么谁得先执行呢？字符编码过滤器先执行。
->
-> 细心的同学应该注意到了，在`HiddenHttpMethodFilter`源码中有这样一行代码：`request.getParameter()`，而字符编码的设置需要在这行代码执行之前。因此这两个过滤器就有先后顺序的要求，应该**先配置CharacterEncodingFilter，然后再配置HiddenHttpMethodFilter**
+使用这个过滤器必须满足以下条件：
 
-###### 这样就可以在@RequestMapping中通过method = RequestMethod.PUT来处理PUT请求了
+1. 必须是一个POST请求。
 
-## 关于Http消息转换器接口HttpMessageConverter
+2. 前端发送POST请求的时，URL中必须携带这样的数据：`xxx/xx?_method=PUT&key=value...`
 
-> 这是Spring MVC中一个很重要的接口，其实之前一直都在用它只是没有详细讲。它是做http消息转换的，其中不同的实现类实现了不同数据格式的转换。接口下的实现类有：（默认用的是`StringHttpMessageConverter`）
+   ```html
+   <form action="/api/user" method="post">
+       <!-- 隐藏域的方式提交数据：_method=PUT -->
+       <input type="hidden" name="_method" value="PUT">
+       用户名：<input type="text" name="username"><br>
+   </form>
+   ```
+
+3. 在`web.xml`文件中注册Spring MVC提供的过滤器`HiddenHttpMethodFilter`（隐藏的HTTP请求方式过滤器）
+
+   ```xml
+   <!-- web.xml注册过滤器，使用springmvc中写好的，隐藏的HTTP请求方式过滤器 -->
+   <filter>
+       <filter-name>hiddenHttpMethodFilter</filter-name>
+       <filter-class>org.springframework.web.filter.HiddenHttpMethodFilter</filter-class>
+   </filter>
+   <filter-mapping>
+       <filter-name>hiddenHttpMethodFilter</filter-name>
+       <url-pattern>/*</url-pattern>
+   </filter-mapping>
+   ```
+
+   > **注意：**
+   >
+   > 该过滤器的路径`/*`和字符编码过滤器冲突了，所以他们俩谁在`web.xml`中先配置谁先执行。那么需要让哪个先执行呢？
+   >
+   > 必须让**字符编码过滤器先执行**。细心的同学应该注意到了：
+   >
+   > 在`HiddenHttpMethodFilter`源码中有这样一行代码：`request.getParameter()`，而字符编码的设置需要在这行代码执行之前。因此这两个过滤器有先后顺序的要求。应该**先配置`CharacterEncodingFilter`，然后再配置`HiddenHttpMethodFilter`**。
+
+## 关于HTTP消息转换器
+
+#### 关于`HttpMessageConverter`接口
+
+`HttpMessageConverter`是Spring MVC中一个很重要的接口，其实一直都在用它只是没有详细讲。它是做HTTP消息转换的，其中不同的实现类实现了不同数据格式的转换。该接口下的实现类有：
 
 ![image431431](./assets/image431431.png)
 
-> http消息其实就是http请求消息和响应消息，就是http协议。http请求和响应消息本质都是字符串，之前都是Servlet的req和resp对象对http消息做的数据格式转换，这样我们就能直接使用http协议进行通信。
+HTTP消息其实就是HTTP请求消息和响应消息，就是HTTP协议。HTTP请求和响应消息本质都是字符串。
 
-##### 以下是一份HTTP POST请求协议：
+之前JavaWeb中使用`request`和`response`对象对HTTP消息做的数据转换。而Spring MVC中又进行了一层封装、使用的就是`HttpMessageConverter`HTTP消息转换器来做的数据转换。
 
-```txt
-POST /springmvc/user/login HTTP/1.1																	--请求行
-Content-Type: application/x-www-form-urlencoded														--请求头
+以下是一份HTTP POST请求协议：
+
+```http
+POST /springmvc/user/login HTTP/1.1                                             --请求行
+Content-Type: application/x-www-form-urlencoded                                 --请求头
 Content-Length: 32
 Host: www.example.com
 User-Agent: Mozilla/5.0
 Connection: Keep-Alive
 Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8
-																									--空白行
-username=admin&password=1234																		--请求体
+                                                                                --空白行
+username=admin&password=1234                                                    --请求体
 ```
 
-##### 以下是一份HTTP GET请求协议：(没有空白行和请求体)
+以下是一份HTTP GET请求协议：（没有空白行和请求体）
 
-```txt
-GET /springmvc/user/del?id=1&name=zhangsan HTTP/1.1													--请求行
-Host: www.example.com																				--请求头
+```http
+GET /springmvc/user/del?id=1&name=zhangsan HTTP/1.1                             --请求行
+Host: www.example.com                                                           --请求头
 User-Agent: Mozilla/5.0
 Connection: Keep-Alive
 Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8
 ```
 
-##### 以下是一份HTTP响应协议：
+以下是一份HTTP响应协议：
 
-```txt
-HTTP/1.1 200 OK																						--状态行
-Date: Thu, 01 Jul 2021 06:35:45 GMT																	--响应头
+```http
+HTTP/1.1 200 OK                                                                 --状态行
+Date: Thu, 01 Jul 2021 06:35:45 GMT                                             --响应头
 Content-Type: text/plain; charset=utf-8
 Content-Length: 12
 Connection: keep-alive
 Server: Apache/2.4.43 (Win64) OpenSSL/1.1.1g
-                                                                                        			--空白行
-<!DOCTYPE html>																						--响应体
+                                                                                --空白行
+<!DOCTYPE html>                                                                 --响应体
 <html>
   <head>
     <title>hello</title>
@@ -873,310 +906,362 @@ Server: Apache/2.4.43 (Win64) OpenSSL/1.1.1g
 </html>
 ```
 
-------
+#### 转换器做了什么？
 
-#### 转换器转换的是什么：
-
-> 转换的是`HTTP协议`与`Java程序中的对象`之间的互相转换（我们之前处理器方法的参数就说过）。请看下图：
+转换器将**HTTP协议**与**Java对象**进行互相转换。例如在之前的控制器方法中，当形参定义为POJO对象时，框架就是通过`FormHttpMessageConverter`这个转换器的实现类，将`String`类型的参数值转为POJO对象的：
 
 ![img243524](./assets/img243524.png)
 
-> 上图是我们之前写的代码。请求体中的数据是如何转换成user对象的，底层实际上使用了mvc框架内置的`HttpMessageConverter`接口的其中一个实现类`FormHttpMessageConverter`。通过上图可以看出`FormHttpMessageConverter`是负责将`请求协议`转换为`Java对象`的。再看下图：
+它主要负责表单数据的转换。再看下图：
 
 ![img325234234](./assets/img325234234.png)
 
-> 上图的代码也是之前我们经常写的，Controller返回值看做逻辑视图名称，视图解析器将其转换成物理视图名称，生成视图对象，`StringHttpMessageConverter`负责将视图对象中的HTML字符串写入到HTTP协议的响应体中来完成响应。
->
-> 通过上图可以看出`StringHttpMessageConverter`是负责将`Java对象`转换为`响应协议`的。
->
-> 通过以上内容的学习，大家应该能够了解到`HttpMessageConverter`接口是用来做什么的了：
+Controller返回值看做逻辑视图名称，视图解析器将其转换成物理视图名称、生成视图对象。之后`StringHttpMessageConverter`负责将视图对象中的HTML字符串转换为HTTP响应体的内容。它主要负责字符串格式数据的转换。
+
+通过以上内容的学习，大家应该能够了解到`HttpMessageConverter`接口是用来做什么的了：
 
 ![img4131414](./assets/img4131414.png)
 
-> 如上图所示：`HttpMessageConverter`接口的可以将请求协议转换成Java对象，也可以把Java对象转换为响应协议。
-> `HttpMessageConverter`是接口，SpringMVC帮我们提供了非常多而丰富的实现类。每个实现类都有自己不同的转换风格。
->
-> 对于我们程序员来说，我们只需要在不同的业务场景下，选择合适的HTTP消息转换器实现类对象即可。
-> 怎么使用呢？通过Spring MVC为我们提供的注解，我们通过使用不同的注解来启用不同的消息转换器。
->
-> 目前我们重点要掌握的是两个注解两个类：
->
-> `@ResponseBody`注解和`@RequestBody`注解
-> `ResponseEntity`类和`RequestEntity`类
+如上图所示：`HttpMessageConverter`可以将请求协议转换成Java对象，也可以把Java对象转换为响应协议。
 
-------
+`HttpMessageConverter`是一个接口，Spring MVC帮我们提供了非常多的实现类，每个实现类都有自己不同的使用场景。
 
-#### @ResponseBody：
+对于开发者来说，我们只需要在不同的业务场景下，选择合适的HTTP消息转换器实现类即可。
+怎么使用呢？通过Spring MVC为我们提供的注解，通过使用不同的注解来使用不同的消息转换器进行数据的转换。
 
-> 其实处理器方法的返回值类型还可以是`Object`类型，返回一个Java对象，但是要给处理器方法上加`@ResponseBody`注解，表示启用底层对应的消息转换器对象。此时哪怕返回值类型是String或任何其他类型，也不会当作视图的逻辑名称去处理了，都会调用消息转换器对象来转成http响应体中的数据。底层消息转换器对象会根据不同的Java对象来调用不同的消息转换器对象来做消息类型转换。
+目前我们重点要掌握的是两个注解和两个类：
 
-> `@ResponseBody`注解的作用：**将控制器方法的返回值直接写入HTTP响应体中**，常用属性：
->
-> - `produces`：用于指定响应体中数据的内容类型`Content-Type`，如：`@ResponseBody(produces="text/html;charset=utf-8")`，不指定默认是前端请求头`Accept`要求的数据格式进行转换。默认为`application/json`
+- `@ResponseBody`注解和`@RequestBody`注解
+- `ResponseEntity`类和`RequestEntity`类
 
-##### 如果处理器方法返回的是一个POJO对象，怎么将POJO对象以JSON格式的字符串响应给浏览器呢？
+*之前我们只演示了读取简单文本、且为`K=V`格式的简单格式的数据，没有说明怎么读取请求体中Json、二进制等其他复杂格式的数据，其实就是通过以上的注解。接下来我们将进行说明*。
 
-1. 可以自己写代码将POJO对象转换成JSON格式的字符串，然后return该字符串即可。这里介绍一个java对象转json串的工具`jackson`
+#### `@ResponseBody`
 
-   - 首先引入依赖：（jackson是Spring MVC框架内置的json转换器`MappingJackson2HttpMessageConverter`默认使用的json格式转换工具，它虽然速度方便略逊fastjson，但是综合起来各方面都优于fastjson）
+我们之前只介绍了几种简单的返回值类型（视图名和void），现在我们来看下怎么返回一段文本、Json串、以及其他类型数据。即在响应体中写入自定义类型的数据。
 
-     ```xml
-     <!-- 引入该依赖，关联的jackson-core等其他2个依赖也会关联引入 -->
-     <dependency>
-         <groupId>com.fasterxml.jackson.core</groupId>
-         <artifactId>jackson-databind</artifactId>
-         <version>2.9.6</version>
-     </dependency>
-     ```
+我们可以在控制器方法上添加`@ResponseBody`注解，**告诉Spring MVC这个方法的返回值要直接写进 HTTP 响应体，不要把它当成视图名去解析**。
 
-   - 使用方式：jackson的核心对象为ObjectMapper，它的writeValueAsString()可以传进去一个Java对象或集合，返回值是json串。
+加了该注解之后，Spring MVC会根据情况启动不同的消息转换器，将我们的返回值转换为目标类型，然后写入到响应体中。因此`@ResponseBody`注解的作用是：**将控制器方法的返回值直接写入HTTP响应体中**。
 
-2. Spring还提供了更便捷的方式，不用手动转换，只要返回值是Object对象，并且加了`@ResponseBody`注解，那么框架会帮你自动做转换。该方式的前提是，**提供了上面的Jackson依赖**，且**开启注解驱动**。
+##### 关于注解的`produces`属性
 
-   开启注解驱动，底层才会启动共7个内置的消息转换器类（不加只有4个），其中包含转换json格式的类`MappingJackson2HttpMessageConverter`，它底层用的是jackson的jar包所以要引入依赖。
-
-##### 还有一个@RestController：
-
-> 因为我们现代的开发方式基本都是基于AJAX方式的，因此@ResponseBody注解非常重要，很常用。为了方便，Spring MVC中提供了一个注解`@RestController`，它在类上使用。
->
-> **加上该注解就代表了：类上加@Controller，以及每个控制器方法上加了@ResponseBody**
-
-------
-
-#### @RequestBody：（在处理器方法形参前）
-
-> - 这个注解的作用是直接将请求体字符串传递给Java程序，在Java程序中可以直接使用一个String类型的变量接收这个请求体的内容。底层也是通过`FormHttpMessageConverter`消息转换器来完成的。
-> - 如果前端请求体中提交的数据格式是JSON串，此时也需要使用该注解来将JSON串转成Java对象。底层使用的消息转换器对象是`MappingJackson2HttpMessageConverter`。同样**也要开启注解驱动，以及引入jackson依赖**。
-
-------
-
-#### RequestEntity请求实体类：
-
-> 之前是Servlet API中的req对象来封装的，现在我们用框架了，所以不用Servlet API了，我们有自己的请求实体类`RequestEntity`。这个类对象封装了全部的http请求消息，包括请求行、请求头、请求体所有信息。它支持泛型，如果你想知道请求的详细信息，就用该类，用法：（框架会自动传过来该对象）
->
+`@ResponseBody`注解有一个属性`produces`，它既与Accept请求头进行匹配（不匹配直接406），又用来声明响应类型、并影响着最终HTTP响应报文的`Content-Type`头。
 
 ```java
-@RequestMapping("/send")
-@ResponseBody
-public String send(RequestEntity<User> requestEntity){//请求体数据是user对象，所以用泛型user
-    System.out.println("请求方式：" + requestEntity.getMethod());
-    System.out.println("请求URL：" + requestEntity.getUrl());
-    HttpHeaders headers = requestEntity.getHeaders();
-    System.out.println("请求的内容类型：" + headers.getContentType());
-    System.out.println("请求头：" + headers);
+@ResponseBody(produces="text/html;charset=utf-8")
+```
 
-    User user = requestEntity.getBody();
-    System.out.println(user);
-    System.out.println(user.getUsername());
-    System.out.println(user.getPassword());
+> `@requestMapping`注解中也有这个属性。
+
+##### 关于目标类型
+
+还有一个问题是：框架怎么知道我们控制器方法的返回值，要转为哪种目标类型呢？它是这样决定的：
+
+1. 确定目标类型。按照优先级从高到低：
+   1. `@RequestMapping` 注解中的 `produces` 属性 —— 如果写了，就是强约束，直接作为候选。
+   2. HTTP请求的 `Accept` 头 —— 如果 `produces` 没写，就根据客户端能接受什么类型来转换。
+   3. 返回值对应的转换器默认支持的类型 —— 如果前两者都没有（比如 `Accept: */*` 或不带 `Accept`），就由当前转换器自己决定。
+2. 按注册顺序、遍历当前（启用的）消息转换器。拿到目标媒体类型后，Spring MVC会遍历 `HttpMessageConverter` 列表，对每个转换器问一个问题：`canWrite(返回值类型, 目标媒体类型)` 是否为 `true`？即当前转换器是否能够转换为目标类型。第一个返回 `true` 的转换器负责执行转换，并将转换结果写入响应体中。
+
+例如：
+
+```java
+@GetMapping("/a")
+public User getUser() { return new User("张三", 25); }
+```
+
+假设请求带 `Accept: application/json`：
+
+- 第一步：`produces` 没写，`Accept` 是 `application/json`，目标媒体类型为 `application/json`。
+- 第二步：遍历转换器。`StringHttpMessageConverter` 对 `User` 类型 `canWrite` 返回 `false`，跳过；`MappingJackson2HttpMessageConverter` 支持 `User` 且支持 `application/json`，选中，使用 Jackson 序列化输出 JSON。
+
+假设同一个方法，请求带 `Accept: text/plain`：
+
+- 目标媒体类型 = `text/plain`。`MappingJackson2HttpMessageConverter` 不支持 `text/plain`（默认只支持 `application/json` 和 `application/*+json`），所有转换器都不匹配，最终抛 `HttpMediaTypeNotAcceptableException`（响应406给前端）。
+
+所以返回值类型决定"谁能写"，Accept/produces 决定"写成什么媒体类型"，两者必须同时匹配才能选中转换器。
+
+##### 返回Json格式
+
+如果控制器方法返回的是一个POJO对象，怎么将POJO对象以JSON格式响应给浏览器呢？有2种方式：
+
+- 手动实现POJO对象到JSON字符串的转换。
+
+   自己写代码将POJO对象转换成JSON格式的字符串，然后`return`该字符串即可。
+
+   这里介绍一个Java对象转Json串的工具Jackson，它虽然速度方便略逊Fastjson，但是综合起来各方面都优于Fastjson。使用方式：
+
+   1. 引入`jackson`依赖：
+
+      ```xml
+      <!-- 引入该依赖，关联的jackson-core等其他2个依赖也会关联引入 -->
+      <dependency>
+          <groupId>com.fasterxml.jackson.core</groupId>
+          <artifactId>jackson-databind</artifactId>
+          <version>2.9.6</version>
+      </dependency>
+      ```
+
+   2. 使用方式：
+
+      ```java
+      // ObjectMapper 是线程安全的，建议复用，不要每次新建
+      ObjectMapper mapper = new ObjectMapper();
+      
+      User user = new User("张三", 25);
+      String json = mapper.writeValueAsString(user);
+      System.out.println(json); // {"name":"张三","age":25}
+      ```
+
+      Jackson的核心对象为`ObjectMapper`，它的`writeValueAsString()`可以传进去一个Java对象或集合，返回值是Json串。
+
+- 通过Spring MVC内置的消息转换器`MappingJackson2HttpMessageConverter`。
+
+   Spring还提供了更便捷的方式，不用手动转换，只要返回值是`Object`类型，并且加了`@ResponseBody`注解，那么框架会帮你自动做转换。该方式的前提是：**提供了上面的Jackson依赖，且开启了注解驱动**。
+
+   开启注解驱动后，底层会启动共7个内置的消息转换器类（不开启只有4个），其中包含Json格式的转换器`MappingJackson2HttpMessageConverter`，它底层用的是Jackson来实现的Json转换，所以要引入它的依赖。
+
+#### 关于`@RestController`注解
+
+因为我们现代的开发方式基本都是基于AJAX方式的，所以`@ResponseBody`注解很常用。为了方便Spring MVC提供了一个注解`@RestController`，它在类上使用。加上该注解就代表：类上加`@Controller`，以及每个控制器方法上加了`@ResponseBody`注解。
+
+#### `ResponseEntity`响应实体类
+
+`ResponseEntity` 是 `@ResponseBody` 的“增强版载体”：它把响应体、HTTP 状态码和响应头打包在一起，让你能精细控制一次 HTTP 响应的全部要素。
+
+上方的 `@ResponseBody` 注解只能决定“返回值写进响应体”，但状态码永远是默认的 200，响应头也基本没法改。`ResponseEntity` 响应实体类补上了这块短板：**返回值本身就是一个完整的 HTTP 响应描述**。
+
+Spring 官方文档的原话是：`ResponseEntity` 类似于 `@ResponseBody`，但多了状态码和响应头。
+
+##### 简单用法
+
+静态工厂模式：
+
+```java
+// 200 OK + 响应体（最常用）
+return ResponseEntity.ok(user);
+
+// 201 Created + Location 头
+return ResponseEntity.created(locationUri).body(savedUser);
+
+// 404 Not Found，无响应体
+return ResponseEntity.notFound().build();
+```
+
+##### 复杂用法
+
+用Builder链式调用：
+
+```java
+return ResponseEntity.status(HttpStatus.CREATED)
+        .header("X-Custom", "abc")
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(user);
+```
+
+也可以通过构造函数的方式使用，不过这种古老的用法很不方便、不常见，因此这里不再介绍。
+
+#### `@RequestBody`
+
+之前我们只讲了控制器方法中，可以接收一些简单的字符串类型，其实可以接收任何类型，就通过这个注解。
+
+`@RequestBody` 注解可以告诉 Spring MVC：**把这个请求体的内容读出来，转成我声明的形参类型**。
+
+它加在控制器方法的形参前，负责把 **HTTP 请求体** 读进来，转化为 Controller 方法的形参类型。
+
+类似的，Spring MVC遍历注册的消息转换器，找到能“读”这个请求体（根据 `Content-Type`）且能“转”成目标参数类型的那个，然后调用它的 `read()` 方法转换后赋值给形参。
+
+注意：
+
+- **Content-Type 必须匹配**。`@RequestBody` 默认依赖 `application/json`，如果前端发的是表单（`application/x-www-form-urlencoded`），它读不了。官方明确提醒：表单数据应该用 `@RequestParam`，不要用 `@RequestBody`。
+- **GET 请求不要用**。GET 规范上没有请求体，服务器会忽略 body，导致读不到数据或报错。
+- **一个方法中只能有一个 `@RequestBody`**。请求体的输入流只能读一次，声明多个会出问题。复杂数据可以封装成一个POJO对象来接收。
+- 它有一个`required` 属性（默认`true`），表示当请求体为空时直接返回 400。设为 `false` 则允许空的请求体，此时接收到的是`null`。
+
+如果前端请求体中提交的数据格式是JSON串，此时也需要使用该注解来将JSON串转成Java对象。底层使用的消息转换器也是`MappingJackson2HttpMessageConverter`。同样**也要开启注解驱动，以及引入jackson依赖**。
+
+#### `RequestEntity`请求实体类
+
+控制器方法的形参中可以声明`RequestEntity`请求实体类，Spring MVC会把当前请求的完整信息注入进来。
+
+`RequestEntity`是 `@RequestBody` 的“增强版载体”：它把一次 HTTP 请求的**方法、URL、请求头、请求体**打包成一个对象，让你在控制器方法中可以一次性拿到请求的全部信息。
+
+用法：
+
+```java
+@RequestMapping("/testRequestEntity")
+public String test(RequestEntity<String> requestEntity) {
+    HttpMethod method = requestEntity.getMethod();      // 请求方法
+    URI url = requestEntity.getUrl();                   // 请求 URL
+    HttpHeaders headers = requestEntity.getHeaders();   // 请求头
+    String body = requestEntity.getBody();              // 请求体
     return "success";
 }
 ```
 
-#### ResponseEntity响应实体类：
+对于表单提交，`getBody()` 拿到的是 `username=admin&password=123` 这样的字符串。如果声明为 `RequestEntity<User>`，请求体 JSON 会被反序列化成 `User` 对象，`getBody()` 拿到的就是这个`User`对象。
 
-> 类似的，该类的实例可以封装http响应消息，包括：状态行、响应头、响应体。也就是说：如果你想定制属于自己的响应协议，可以将处理器方法的返回值设置为该对象。例如：
+它和 `@RequestBody` 的区别：两者都能拿到请求体，但 `RequestEntity` 多给了你**请求头、方法、URL**。
 
-> 假如我要完成这样一个需求：前端提交一个id，后端根据id进行查询，如果返回null，请在前端显示404错误。如果返回不是null，则输出返回的user：
+## Spring MVC中的文件上传与下载
+
+#### 文件上传
+
+1. （可选）如果是Spring MVC 6之前的版本，处理文件上传还需要额外引入依赖，因为要用`MultipartFile`类。而Spring MVC 6中内置了该类，因此这一步是可选的。
+
+   ```xml
+   <dependency>
+       <groupId>commons-fileupload</groupId>
+       <artifactId>commons-fileupload</artifactId>
+       <version>1.5</version>
+   </dependency>
+   ```
+
+2. 前端代码：
+
+   ```html
+   <!--文件上传表单-->
+   <form action="/file/up" method="post" enctype="multipart/form-data">
+       文件：<input type="file" name="img"><br>
+       <input type="submit" value="上传">
+   </form>
+   ```
+
+3. 在后端`web.xml`中为中央调度器添加`<multipart-config>`标签、启用文件分片处理，让它成为支持文件上传的`Servlet`：
+
+   ```xml
+   <!--前端控制器-->
+   <servlet>
+       <servlet-name>dispatcherServlet</servlet-name>
+       <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
+       <init-param>
+           <param-name>contextConfigLocation</param-name>
+           <param-value>classpath:springmvc.xml</param-value>
+       </init-param>
+       <load-on-startup>1</load-on-startup>
+       <multipart-config>
+           <!--设置单个支持最大文件的大小为100KB-->
+           <max-file-size>102400</max-file-size>
+           <!--设置整个表单所有文件上传的最大值-->
+           <max-request-size>102400</max-request-size>
+           <!--设置最小上传文件大小-->
+           <file-size-threshold>0</file-size-threshold>
+       </multipart-config>
+   </servlet>
+   <servlet-mapping>
+       <servlet-name>dispatcherServlet</servlet-name>
+       <url-pattern>/</url-pattern>
+   </servlet-mapping>
+   ```
+
+   如果是Spring MVC 5，则不是这样配置，而是在`springmvc.xml`文件中，通过`<bean>`标签在容器中加上`CommonsMultipartResolver`这个对象，它里面同样可以注入这3个上传文件相关的属性。但Spring MVC 6已经将该类删除了。
+
+4. 后端程序：
+
+   启用了文件上传之后，处理文件上传请求的控制器方法的参数中，就可以接收到`MultipartFile`对象了。
+
+   > 不同的是，Servletc处理文件上传用的是`Part`对象。
+
+   ```java
+   @Controller
+   public class FileController {
+       @RequestMapping(value = "/file/up", method = RequestMethod.POST)
+       public String fileUp(@RequestParam("img") MultipartFile multipartFile, HttpServletRequest request) throws IOException {
+           //String name = multipartFile.getName();//img
+           //System.out.println(name);
+           // 获取真正的文件名
+           String originalFilename = multipartFile.getOriginalFilename();
+           //System.out.println(originalFilename);
+           // 将文件存储到服务器中
+           // 获取输入流
+           InputStream in = multipartFile.getInputStream();
+           // 获取上传之后的存放目录
+           File file = new File(request.getServletContext().getRealPath("/upload"));
+           // 如果服务器目录不存在则新建
+           if(!file.exists()){
+               file.mkdirs();
+           }
+           // 开始写
+           //BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(file.getAbsolutePath() + "/" + originalFilename));
+           // 可以采用UUID来生成文件名，防止服务器上传文件时产生覆盖
+           BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(file.getAbsolutePath() + "/" + UUID.randomUUID().toString() + originalFilename.substring(originalFilename.lastIndexOf("."))));
+           byte[] bytes = new byte[1024 * 100];
+           int readCount = 0;
+           while((readCount = in.read(bytes)) != -1){
+               out.write(bytes,0,readCount);
+           }
+           // 刷新缓冲流
+           out.flush();
+           // 关闭流
+           in.close();
+           out.close();
+           return "ok";
+       }
+   }
+   ```
+
+#### 文件下载
+
+文件下载即响应体中写入一个文件，这里用之前讲过的`ResponseEntity`响应实体类就可以做到。
 
 ```java
-@Controller
-public class UserController {
-    @GetMapping("/users/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Long id) {//响应体是user对象，所以泛型用user
-        User user = userService.getUserById(id);
-        if (user == null) {
-            return ResponseEntity.status(404).body(null);
-        } else {
-            return ResponseEntity.ok(user);
-        }
-    }
+@GetMapping("/download")
+public ResponseEntity<byte[]> downloadFile(HttpServletRequest request) throws IOException {
+    // 要下载的文件，保存路径看前端浏览器设置的保存路径是哪里
+    File file = new File(request.getServletContext().getRealPath("/upload") + "/1.jpeg");
+
+    // 创建响应头对象
+    HttpHeaders headers = new HttpHeaders();
+    // 设置响应内容类型
+    headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+    // 设置下载文件的名称
+    headers.setContentDispositionFormData("attachment", file.getName());
+
+    // 响应文件，设置响应体、响应头、响应状态码；Files.readAllBytes()是将文件转成byte[]，字节流
+    return new ResponseEntity<byte[]>(Files.readAllBytes(file.toPath()), headers, HttpStatus.OK);
 }
 ```
 
-## 文件上传与下载
+## 异常处理器
 
-- ##### 文件上传：
+#### 关于异常处理器
 
-  1. 如果是**Spring6之前的版本**，做文件上传还需要引入依赖，因为后面要用**MultipartFile**类：（springmvc6已经内置了该类）
+Spring MVC在Controller层的控制器方法执行过程中，如果出现了异常，可以采用**异常处理器**进行处理。这样就可以在出现异常时，跳转到对应的视图，在视图上展示友好错误信息，类似于Tomcat提供的404、405等错误页。Spring MVC通过异常处理器可以自定义异常跳转的视图页。
 
-     ```xml
-     <dependency>
-         <groupId>commons-fileupload</groupId>
-         <artifactId>commons-fileupload</artifactId>
-         <version>1.5</version>
-     </dependency>
-     ```
+Spring MVC为异常处理提供了一个`HandlerExceptionResolver`接口，它的核心方法`resolveException()`中用来编写具体的异常处理方案。它的返回类型是`ModelAndView`，表示异常处理完之后跳转到哪个视图且携带什么数据。
 
-  2. 前端这样写：
+`HandlerExceptionResolver` 接口有两个常用的默认实现：
 
-     ```html
-     <!--文件上传表单-->
-     <form action="/file/up" method="post" enctype="multipart/form-data">
-         文件：<input type="file" name="img"><br>
-         <input type="submit" value="上传">
-     </form>
-     ```
+- （默认）`DefaultHandlerExceptionResolver`
+- `SimpleMappingExceptionResolver`
 
-  3. 后端web.xml中配置，中央调度器的`<multipart-config>`标签，让它成为支持文件上传的Servlet：（这里不多解释，Servlet讲过）（这是Spring6，如果是Spring5，这里不是这样配置，而是在springmvc.xml文件中配置bean标签`CommonsMultipartResolver`，里面同样可以注入这3个上传文件相关的属性。SpringMVC6中把这个类已经删除了。废弃了）
+接下来我们一一介绍。
 
-     ```xml
-     <!--前端控制器-->
-     <servlet>
-         <servlet-name>dispatcherServlet</servlet-name>
-         <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
-         <init-param>
-             <param-name>contextConfigLocation</param-name>
-             <param-value>classpath:springmvc.xml</param-value>
-         </init-param>
-         <load-on-startup>1</load-on-startup>
-         <multipart-config>
-             <!--设置单个支持最大文件的大小为100KB-->
-             <max-file-size>102400</max-file-size>
-             <!--设置整个表单所有文件上传的最大值-->
-             <max-request-size>102400</max-request-size>
-             <!--设置最小上传文件大小-->
-             <file-size-threshold>0</file-size-threshold>
-         </multipart-config>
-     </servlet>
-     <servlet-mapping>
-         <servlet-name>dispatcherServlet</servlet-name>
-         <url-pattern>/</url-pattern>
-     </servlet-mapping>
-     ```
-     
-  4. 后端程序：（重点是MultipartFile类）
-  
-     ```java
-     @Controller
-     public class FileController {
-         @RequestMapping(value = "/file/up", method = RequestMethod.POST)
-         public String fileUp(@RequestParam("img") MultipartFile multipartFile, HttpServletRequest request) throws IOException {
-             //String name = multipartFile.getName();//img
-             //System.out.println(name);
-             // 获取真正的文件名
-             String originalFilename = multipartFile.getOriginalFilename();
-             //System.out.println(originalFilename);
-             // 将文件存储到服务器中
-             // 获取输入流
-             InputStream in = multipartFile.getInputStream();
-             // 获取上传之后的存放目录
-             File file = new File(request.getServletContext().getRealPath("/upload"));
-             // 如果服务器目录不存在则新建
-             if(!file.exists()){
-                 file.mkdirs();
-             }
-             // 开始写
-             //BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(file.getAbsolutePath() + "/" + originalFilename));
-             // 可以采用UUID来生成文件名，防止服务器上传文件时产生覆盖
-             BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(file.getAbsolutePath() + "/" + UUID.randomUUID().toString() + originalFilename.substring(originalFilename.lastIndexOf("."))));
-             byte[] bytes = new byte[1024 * 100];
-             int readCount = 0;
-             while((readCount = in.read(bytes)) != -1){
-                 out.write(bytes,0,readCount);
-             }
-             // 刷新缓冲流
-             out.flush();
-             // 关闭流
-             in.close();
-             out.close();
-             return "ok";
-         }
-     
-     }
-     ```
-  
-- ##### 文件下载：（返回ResponseEntity响应实体类，用它来封装响应体内容）
+#### 默认的异常处理器`DefaultHandlerExceptionResolver`
 
-  > 核心程序：
+它是默认的异常处理器，核心方法是`doResolveException()`。
 
-  ```java
-  @GetMapping("/download")
-  public ResponseEntity<byte[]> downloadFile(HttpServletRequest request) throws IOException {
-      // 要下载的文件，保存路径看前端浏览器设置的保存路径是哪里
-      File file = new File(request.getServletContext().getRealPath("/upload") + "/1.jpeg");
-  
-      // 创建响应头对象
-      HttpHeaders headers = new HttpHeaders();
-      // 设置响应内容类型
-      headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
-      // 设置下载文件的名称
-      headers.setContentDispositionFormData("attachment", file.getName());
-  
-      // 响应文件，设置响应体、响应头、响应状态码；Files.readAllBytes()是将文件转成byte[]，字节流
-      return new ResponseEntity<byte[]>(Files.readAllBytes(file.toPath()), headers, HttpStatus.OK);
-  }
-  ```
-
-## 异常处理
-
-##### 关于异常处理器：
-
-> Spring MVC在控制器层的`处理器方法`执行过程中如果出现了异常，就可以采用`异常处理器`进行应对。当处理器方法执行过程中出现了异常，跳转到对应的视图，在视图上展示友好错误信息。类似于Tomcat提供的404、405等错误页，Spring MVC框架可以自定义异常跳转的视图页。
-
-> - Spring MVC为异常处理提供了一个接口：`HandlerExceptionResolver`，它的核心方法是：`resolveException()`，用来编写具体的异常处理方案。返回类型是`ModelAndView`，表示异常处理完之后跳转到哪个视图携带什么数据。
-> - `HandlerExceptionResolver` 接口有两个常用的默认实现：
->   - （默认）`DefaultHandlerExceptionResolver`
->   - `SimpleMappingExceptionResolver`
-
-##### 默认的异常处理器`DefaultHandlerExceptionResolver`：
-
-> - 它是默认的异常处理器，核心方法是`doResolveException()`
-> - 我们其实一直在用它。之前代码中`@RequestMapping`的`method`指定为`post`方式时，如果前端请求方式不对，后端其实就报了异常，下面的方法根本没执行，已经跳转到默认的异常处理器了。`DefaultHandlerExceptionResolver`会自动给前端响应视图：
+我们其实一直在用这个异常处理器。之前代码中`@RequestMapping`的`method`指定为`post`方式时，如果前端请求方式不对，后端其实就报了异常，下面的方法根本没执行，已经跳转到默认的异常处理器中了。`DefaultHandlerExceptionResolver`会自动给前端响应对应的405视图页面：
 
 ![imagesafasfrew](./assets/imagesafasfrew.png)
 
-##### 自定义的异常处理器`SimpleMappingExceptionResolver`：
+#### 自定义的异常处理器`SimpleMappingExceptionResolver`
 
-> 如果想自定义异常处理器，需要使用`SimpleMappingExceptionResolver`
->
-> 自定义异常处理机制的两种使用方式：
->
-> - XML配置
-> - 注解方式
+如果想自定义异常页面，即自定义异常处理器，则需要使用`SimpleMappingExceptionResolver`这个异常处理器。
 
-- XML配置文件方式：
+自定义异常处理机制的两种使用方式：
 
-  > 在`springmvc.xml`中配置`SimpleMappingExceptionResolver`类：
+- （常用）注解方式：
 
-  ```xml
-  <bean class="org.springframework.web.servlet.handler.SimpleMappingExceptionResolver">
-      <property name="exceptionMappings">
-          <props>
-              <!-- 这里配置很多string的键值对，只要任何处理器方法发生该异常，就跳转到对应的逻辑视图 -->
-              <prop key="java.lang.Exception">tip</prop>
-          </props>
-      </property>
-      <!-- 将异常信息存储到本次请求的request域，value属性指定域的key，域的value为异常对象Exception -->
-      <property name="exceptionAttribute" value="e"/>
-  </bean>
-  ```
+  1. Controller层编写一个控制器类，类上使用`@ControllerAdvice`注解标注，表示这是一个处理异常的控制器。
+  2. 在类中编写处理各个异常的控制器方法，方法上用`@ExceptionHandler(异常)`注解标注该方法用于处理哪个异常。
+  3. 最后记得**开启注解驱动**。
 
-  ```html
-  <!DOCTYPE html>
-  <!-- 自己写一个异常的html页面 -->
-  <html lang="en">
-  <head>
-      <meta charset="UTF-8">
-      <title>出错了</title>
-  </head>
-  <body>
-  <h1>出错了，请联系管理员！</h1>
-  <div>${e}</div>
-  </body>
-  </html>
-  ```
-
-- 注解方式（常用）：
-
-  > 1. 编写一个全局控制器类，类上使用`@ControllerAdvice`注解标注，表示这是一个处理异常的控制器类。
-  > 2. 然后在其中写处理不同异常的处理器方法，方法上用`@ExceptionHandler(异常)`注解标注这是一个处理异常的处理器方法。
-  > 3. 最后在XML中加上**注解驱动**标签即可。
-  
   ```java
   @ControllerAdvice //它包括了@Controller注解，并且可以指定扫描包的范围
   public class ExceptionController {
-      //不同的异常走不同的处理器方法。注解的默认值是根据方法的形参类型来确定的。
+      //不同的异常走不同的控制器方法。注解的默认值是根据方法的形参类型来确定的。
       @ExceptionHandler(ClassCastException.class)
       public String tip(Exception e, Model model){
           model.addAttribute("e", e);
@@ -1190,75 +1275,138 @@ public class UserController {
   }
   ```
 
-> 对于没有被捕获的异常，可以在`web.xml`中通过配置`<error-page>`标签来设置处理方式，不至于服务器报错停掉。
+- XML方式：直接在`springmvc.xml`中配置`SimpleMappingExceptionResolver`。
 
-## 拦截器（HandlerInterceptor）
+  ```xml
+  <bean class="org.springframework.web.servlet.handler.SimpleMappingExceptionResolver">
+      <property name="exceptionMappings">
+          <props>
+              <!-- 这里配置很多string的键值对，只要任何控制器方法发生该异常，就跳转到对应的逻辑视图 -->
+              <prop key="java.lang.Exception">tip</prop>
+          </props>
+      </property>
+      <!-- 将异常信息存储到本次请求的request域，value属性指定域的key，域的value为异常对象Exception -->
+      <property name="exceptionAttribute" value="e"/>
+  </bean>
+  ```
 
-- ##### 拦截器概述：
+自己写一个异常的页面进行验证。
 
-  > 拦截器（Interceptor）类似于过滤器（Filter），Spring MVC中的拦截器作用是在请求到达控制器方法之前或之后进行拦截，可以对请求和响应进行一些特定的处理。拦截器可以用于很多场景下：
-  >
-  > 1.  登录验证：对于需要登录才能访问的网址，使用拦截器可以判断用户是否已登录，如果未登录则跳转到登录页面。 
-  > 2.  权限校验：根据用户权限对部分网址进行访问控制，拒绝未经授权的用户访问。 
-  > 3.  请求日志：记录请求信息，例如请求地址、请求参数、请求时间等，用于排查问题和性能优化。 
-  > 4.  更改响应：可以对响应的内容进行修改，例如添加头信息、调整响应内容格式等。 
-  >
-  > 拦截器和过滤器的区别在于它们的作用层面不同：
-  >
-  > - 过滤器更注重在请求和响应的流程中进行处理，可以修改请求和响应的内容，例如设置编码和字符集、请求头、状态码等。
-  > - 拦截器则更加侧重于对控制器进行前置或后置处理，在请求到达控制器之前或之后进行特定的操作，例如打印日志、权限验证等。
-  >
-  > Spring MVC中的拦截器说白了就是，中央调度器和控制器方法之间加的一道过滤网，和过滤器很类似，但是没有过滤器范围广。Spring MVC中所有的拦截器都有这3个方法，`preHandle()`、`postHandle()`、`afterCompletion()`。
+```html
+<!DOCTYPE html>
+<!-- 自己写一个异常的html页面 -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>出错了</title>
+</head>
+<body>
+<h1>出错了，请联系管理员！</h1>
+<div>${e}</div>
+</body>
+</html>
+```
 
-  **Filter、Servlet、Interceptor、Controller的执行顺序：**
+最后，对于没有被捕获的异常，可以在`web.xml`中通过配置`<error-page>`标签来设置处理方式，不至于服务器报错停掉。
 
-  ![image2432425245](./assets/image2432425245.png)
+## 拦截器
 
-- ##### 定义拦截器：
+#### 拦截器概述
 
-  > Spring MVC中的拦截器必须要实现`org.springframework.web.servlet.HandlerInterceptor`接口，其中有三个方法可以进行选择性的实现：
-  >
-  > - `preHandle()`：处理器方法之前执行。只有该方法有返回值，true放行，false拦截。
-  > - `postHandle()`：处理器方法之后，视图渲染前执行。
-  > - `afterCompletion()`：视图渲染完成后执行。
-  >
+拦截器（Interceptor）类似于过滤器（Filter），Spring MVC中的拦截器的作用是，**在请求到达控制器方法之前或之后进行拦截**，可以对请求和响应进行一些特定的处理。拦截器可以用于很多场景下：
 
+1.  登录验证：对于需要登录才能访问的网址，使用拦截器可以判断用户是否已登录，如果未登录则跳转到登录页面。 
+2.  权限校验：根据用户权限对部分网址进行访问控制，拒绝未经授权的用户访问。 
+3.  请求日志：记录请求信息，例如请求地址、请求参数、请求时间等，用于排查问题和性能优化。 
+4.  更改响应：可以对响应的内容进行修改，例如添加头信息、调整响应内容格式等。 
 
-###### 首先写好这个拦截器类Interceptor1，实现拦截器接口的方法，然后在框架中启用该拦截器：
+拦截器和过滤器的区别在于它们的作用层面不同：
 
-- ##### 拦截器的启用：（是对中央调度器过来的所有请求进行拦截的）
+- 过滤器更注重在请求和响应的流程中进行处理，可以修改请求和响应的内容，例如设置编码和字符集、请求头、状态码等。
+- 拦截器则更加侧重于对控制器进行前置或后置处理，在请求到达控制器之前或之后进行特定的操作，例如打印日志、权限验证等。
 
-  - 简单配置：在springmvc核心配置文件中注册拦截器类，简单配置是拦截所有。
+Spring MVC中的拦截器说白了就是，中央调度器和控制器方法之间加的一道过滤网，和过滤器很类似，但是没有过滤器范围广。Spring MVC中所有的拦截器都有3个方法：`preHandle()`、`postHandle()`、`afterCompletion()`。
 
-    ```xml
-    <mvc:interceptors>
-        <bean class="com.powernode.springmvc.interceptors.Interceptor1"/>
-        <!-- 或者也可以 -->
-        <!-- <ref bean="interceptor1"/> -->
-    </mvc:interceptors>
-    ```
+Filter、Servlet、Interceptor、Controller的执行顺序：
 
-  - 高级配置：如果要针对某些路径进行拦截，某些路径不拦截，可以采用高级配置。
+![image2432425245](./assets/image2432425245.png)
 
-    ```xml
-    <mvc:interceptors>
-        <!-- 以下这个拦截器的配置表示，除/test路径之外，剩下的请求路径都拦截 -->
-        <mvc:interceptor>
-            <!-- 拦截所有路径 -->
-            <mvc:mapping path="/**"/>
-            <!-- 除/test路径之外 -->
-            <mvc:exclude-mapping path="/test"/>
-            <!-- 拦截器。这里也可以用ref标签的方式 -->
-            <ref bean="interceptor1"/>
-        </mvc:interceptor>
-    </mvc:interceptors>
-    ```
+注意：Spring MVC中的拦截器是**处理所有经过中央调度器（DispatcherServlet）的请求**。
 
-- ##### 多个拦截器的执行顺序：
+#### 使用拦截器
 
-  - ###### 所有的`preHandle()`都返回true时，拦截器的顺序根据MVC配置文件中的先后顺序。
+1. ##### 定义拦截器
 
-  - ###### 只要有一个拦截器`preHandle()`返回false，所有的`postHandle()`都不执行。但返回false的拦截器的前面的拦截器，会逆序在视图渲染后执行`afterCompletion()`方法。
+   Spring MVC中的拦截器必须要实现`org.springframework.web.servlet.HandlerInterceptor`接口，其中有三个方法可以进行选择性实现：
+
+   - `preHandle()`：控制器方法之前执行。只有该方法有返回值，`true`放行，`false`拦截。
+   - `postHandle()`：控制器方法之后，视图渲染前执行。
+   - `afterCompletion()`：视图渲染完成后执行。
+
+2. ##### 启用拦截器
+
+   拦截器的启用有2种方式。
+
+   - （推荐）注解方式：
+
+     Spring MVC的配置类中实现 `WebMvcConfigurer`接口、重写 `addInterceptors` 方法：
+
+     ```java
+     import org.springframework.context.annotation.Configuration;
+     import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+     import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+     
+     @Configuration
+     public class WebConfig implements WebMvcConfigurer {
+         @Override
+         public void addInterceptors(InterceptorRegistry registry) {
+             registry.addInterceptor(new LoginInterceptor())
+                     .addPathPatterns("/**")          // 拦截所有路径
+                     .excludePathPatterns(            // 排除不需要拦截的路径
+                             "/login",
+                             "/register",
+                             "/static/**",
+                             "/error"
+                     );
+         }
+     }
+     ```
+
+   - XML方式：
+
+     在 `spring-mvc.xml` 中使用 `<mvc:interceptors>` 标签。
+
+     简单配置，默认拦截所有分发过来的请求：
+
+     ```xml
+     <mvc:interceptors>
+         <bean class="com.example.interceptor.LoginInterceptor"/>
+         <!-- 或者也可以 -->
+         <!-- <ref bean="loginInterceptor"/> -->
+     </mvc:interceptors>
+     ```
+
+     复杂配置，定义哪些路径包含、哪些路径排除掉：
+
+     ```xml
+     <mvc:interceptors>
+         <mvc:interceptor>
+             <!-- 拦截所有路径 -->
+             <mvc:mapping path="/**"/>
+             <!-- 除了路径以下2种路径 -->
+             <mvc:exclude-mapping path="/login"/>
+             <mvc:exclude-mapping path="/static/**"/>
+             <bean class="com.example.interceptor.LoginInterceptor"/>
+         </mvc:interceptor>
+     </mvc:interceptors>
+     ```
+
+#### 多个拦截器的执行顺序
+
+多个拦截器的执行顺序遵循以下2个原则：
+
+1. 所有的`preHandle()`都返回`true`时，拦截器的顺序根据MVC配置文件中的先后顺序。
+2. 只要有一个拦截器`preHandle()`返回`false`，所有的`postHandle()`都不执行。但返回`false`的拦截器的前面的拦截器，会逆序在视图渲染后执行`afterCompletion()`方法。
 
 ## SSM整合开发（XML）
 
@@ -1399,16 +1547,16 @@ public class UserController {
           xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
           http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd
           http://www.springframework.org/schema/mvc https://www.springframework.org/schema/mvc/spring-mvc.xsd">
-   <!--    组件扫描，springmvc只负责处理器-->
+   		<!-- 组件扫描，springmvc只负责处理器 -->
        <context:component-scan base-package="com.itheima.handler"/>
    
-       <!--    视图解析器-->
+       <!-- 视图解析器 -->
        <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
            <property name="prefix" value="/WEB-INF/jsp/"/>
            <property name="suffix" value=".jsp"/>
        </bean>
    
-       <!--    注解驱动-->
+       <!-- 注解驱动 -->
        <mvc:annotation-driven/>
        <!-- 视图控制器 -->
        <mvc:view-controller path="/test" view-name="index.jsp">
@@ -1420,7 +1568,7 @@ public class UserController {
 
 ## SSM整合开发（全注解）
 
-- ##### `web.xml`文件的替代：
+- #### `web.xml`文件的替代
 
   > - Servlet3.0规范后新增了一个特性，`web.xml`文件可以不写了。Servlet规范中新加了一个`ServletContainerInitializer`（Servlet容器初始化器）接口，当Tomcat服务器启动的时候，会自动在该项目的源码中找 `ServletContainerInitializer`接口的实现类，找到后实例化对象，并后调用它的`onStartup()`方法来完成Servlet容器（上下文）的初始化，创建所有的Servlet实例。
   >
@@ -1433,7 +1581,7 @@ public class UserController {
   >           // 创建 Spring 应用程序上下文
   >           AnnotationConfigWebApplicationContext springContext = new AnnotationConfigWebApplicationContext();
   >           springContext.register(SpringConfig.class);
-  >               
+  >                         
   >           // 配置 Spring MVC 的中央调度器 DispatcherServlet
   >           AnnotationConfigWebApplicationContext mvcContext = new AnnotationConfigWebApplicationContext();
   >           //让SpringMVC容器拿到ServletContext对象
@@ -1442,7 +1590,7 @@ public class UserController {
   >           ServletRegistration.Dynamic servlet = servletContext.addServlet("dispatcherServlet", new DispatcherServlet(mvcContext));
   >           servlet.setLoadOnStartup(1);
   >           servlet.addMapping("/");
-  >               
+  >                         
   >           // 配置字符编码过滤器
   >           FilterRegistration.Dynamic filter = servletContext.addFilter("characterEncodingFilter", CharacterEncodingFilter.class);
   >           filter.setInitParameter("encoding", "UTF-8");
@@ -1454,11 +1602,11 @@ public class UserController {
   >   ```
   >
 
-  ###### Spring框架中提供了一个对该接口的实现类`SpringServletContainerInitializer`，该实现类的`onStartup()`方法中去加载所有实现了`WebApplicationInitializer`接口的类，该接口下的一个子抽象类`AbstractAnnotationConfigDispatcherServletInitializer`是我们要用的。当我们编写类继承该抽象类，并实现它的抽象方法`onStartup()`后，Tomcat服务器启动时就根据我们写的这个类来初始化Servlet容器（上下文），替代了原来的`web.xml`文件。Spring提供的这种方式，比直接实现`WebApplicationInitializer`的方式更好用：
+  Spring框架中提供了一个对该接口的实现类`SpringServletContainerInitializer`，该实现类的`onStartup()`方法中去加载所有实现了`WebApplicationInitializer`接口的类，该接口下的一个子抽象类`AbstractAnnotationConfigDispatcherServletInitializer`是我们要用的。当我们编写类继承该抽象类，并实现它的抽象方法`onStartup()`后，Tomcat服务器启动时就根据我们写的这个类来初始化Servlet容器（上下文），替代了原来的`web.xml`文件。Spring提供的这种方式，比直接实现`WebApplicationInitializer`的方式更好用：
 
   ![img23432432](./assets/img23432432.png)
 
-  ###### 编写抽象类`AbstractAnnotationConfigDispatcherServletInitializer`的实现类：（不需要web.xml了）
+  #### 编写抽象类`AbstractAnnotationConfigDispatcherServletInitializer`的实现类：（不需要web.xml了）
 
   ```java
   // 写这个配置类就相当于在写web.xml文件
