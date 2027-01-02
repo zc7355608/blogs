@@ -401,7 +401,7 @@ Mybatis中也提供了注解式开发方式，采用注解可以减少Mapper文�
 
   ```java
   @Delete("delete from t_car where id = #{id}")
-  int deleteById(Long id);
+  int deleteById(Integer id);
   ```
 
 - `@Update()`：
@@ -423,7 +423,7 @@ Mybatis中也提供了注解式开发方式，采用注解可以减少Mapper文�
       @Result(column = "produce_time", property = "produceTime"),
       @Result(column = "car_type", property = "carType")
   })
-  Car selectById(Long id);
+  Car selectById(Integer id);
   ```
 
 ------

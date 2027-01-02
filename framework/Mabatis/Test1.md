@@ -80,7 +80,7 @@ M（Mapping）：将JVM中的Java对象映射到数据库表中的一行记录�
 ##### 准备数据库表：(使用navicat for mysql工具建表)
 
 > 汽车表t_car，字段包括：
-> id：主键（自增）【bigint】
+> id：主键（自增）【int】
 > car_num：汽车编号【varchar(255)】
 > brand：品牌【varchar(255)】
 > guide_price：厂家指导价【decimal类型，专门为财务数据准备的类型】
@@ -88,6 +88,20 @@ M（Mapping）：将JVM中的Java对象映射到数据库表中的一行记录�
 > car_type：汽车类型（燃油车、电车、氢能源）【varchar(255)】
 >
 > ![image-20240327204827203](./assets/image-20240327204827203.png)
+>
+> 建表语句：（MySQL 8.4）
+>
+> ```sql
+> CREATE TABLE t_car (
+>      id INT NOT NULL AUTO_INCREMENT COMMENT '主键',
+>      car_num VARCHAR(255) COMMENT '汽车编号',
+>      brand VARCHAR(255) COMMENT '品牌',
+>      guide_price DECIMAL(10, 2) COMMENT '厂家指导价',
+>      produce_time CHAR(10) COMMENT '生产时间，格式：YYYY-MM-DD',
+>      car_type VARCHAR(255) COMMENT '汽车类型（燃油车、电车、氢能源）',
+>      PRIMARY KEY (id)
+> ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='汽车表';
+> ```
 
 ##### 使用navicat for mysql工具向t_car表中插入两条数据，如下：
 
@@ -604,7 +618,7 @@ void testUpdateCar() {
 >    @AllArgsConstructor // 全参构造
 >    @Builder // 建造者模式
 >    public class Car {
->        private Long id;
+>        private Integer id;
 >        private String carNum;
 >        private String brand;
 >        private Double guidePrice;
@@ -638,7 +652,7 @@ void testUpdateCar() {
 >    User user1 = new User();
 >    user1.setId(1L);
 >    user1.setName("Alice");
->          
+>                
 >    // Builder 链式调用方式（推荐，代码可读性极高）
 >    User user2 = User.builder()
 >            .id(2L)
@@ -683,7 +697,7 @@ void testInsertCarByPojo() {
 #### 删除
 
 ```xml
-<delete id="deleteCarById" parameterType="Long">
+<delete id="deleteCarById" parameterType="Integer">
     delete
     from t_car
     where id = #{id}
@@ -719,7 +733,7 @@ void testDeleteCar() {
 SQL语句：
 
 ```sql
-<select id="selectCarById" parameterType="Long" resultType="com.atguigu.mybatis.bean.Car">
+<select id="selectCarById" parameterType="Integer" resultType="com.atguigu.mybatis.bean.Car">
     select *
     from t_car
     where id = #{id}
@@ -750,7 +764,7 @@ Opening JDBC Connection
 Created connection 1129433283.
 Setting autocommit to false on JDBC Connection [com.mysql.cj.jdbc.ConnectionImpl@4351c8c3]
 ==>  Preparing: select * from t_car where id = ?
-==> Parameters: 2(Long)
+==> Parameters: 2(Integer)
 <==    Columns: id, car_num, brand, guide_price, produce_time, car_type
 <==        Row: 2, 1001, 奥迪A6, 35.00, 2023-06-01, 燃油车
 <==      Total: 1
@@ -771,7 +785,7 @@ Car类的属性名：id, carNum, brand, guidePrice, produceTime, carType
 通过观察发现：只有`id`和`brand`可以对的上，其他字段名和属性名对应不上，这就是导致`null`的原因；我们尝试在SQL语句中使用`as`关键字来给查询结果列名起别名、让它们能够对的上。SQL这样写：
 
 ```sql
-<select id="selectCarById" parameterType="Long" resultType="com.atguigu.mybatis.bean.Car">
+<select id="selectCarById" parameterType="Integer" resultType="com.atguigu.mybatis.bean.Car">
     select id,
            car_num      as carNum,
            brand,

@@ -876,8 +876,10 @@
          }
          ```
     
-      2. **彻底删除 `web.xml`**：把 `src/main/webapp/WEB-INF/web.xml` 直接删掉（`WEB-INF`留不留都可以）。
+         > 当`@WebServlet`注解和`web.xml`文件同时存在时，且XML文件的版本`version="6.0"`时，需要设置属性`metadata-complete="false"`才能启用注解扫描，否则默认是不会扫描项目中Servlet相关的注解。
     
+      2. **彻底删除 `web.xml`**：把 `src/main/webapp/WEB-INF/web.xml` 直接删掉（`WEB-INF`留不留都可以）。
+      
          > ###### 坑 1（最常见！）：Maven 打包报错 `web.xml is missing`
          >
          > 如果你用的是 Maven 构建项目，当你删掉 `web.xml` 后，执行 `mvn package` 或者 IDEA 部署时，可能会报这个错：`Error assembling WAR: web.xml is missing and <failOnMissingWebXml> is set to true`

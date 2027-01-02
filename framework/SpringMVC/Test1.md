@@ -353,10 +353,10 @@ JavaWeb开发底层都是Servlet在处理的请求。同样，Spring MVC中也�
 ```xml
 <!-- 配置JSP的视图解析器，这个类是mvc框架自己写好的，可以解析jsp，我们直接用即可 -->
 <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
-	<!--配置前缀-->
-	<property name="prefix" value="/WEB-INF/"></property>
-	<!--配置后缀-->
-	<property name="suffix" value=".jsp"></property>
+    <!--配置前缀-->
+    <property name="prefix" value="/WEB-INF/"></property>
+    <!--配置后缀-->
+    <property name="suffix" value=".jsp"></property>
 </bean>
 ```
 
@@ -444,7 +444,9 @@ Spring MVC提供了`CharacterEncodingFilter`字符编码过滤器，通过配置
 
 这样用户和服务器之间传输的所有文本数据，只要采用UTF-8方式编码和解码，就能确保资源被正确解析。
 
-> 他底层也是通过`req.setCharacterEncoding()`和`resp.setCharacterEncoding()`来完成的。
+过滤器底层也是通过`req.setCharacterEncoding()`和`resp.setCharacterEncoding()`来完成的。
+
+> 注意：`forceRequestEncoding`和`forceResponseEncoding`也可以用一个`forceEncoding`来代替，这样写起来更简洁。
 
 ## 控制器方法的参数和返回值
 
@@ -489,12 +491,14 @@ Spring MVC提供了`CharacterEncodingFilter`字符编码过滤器，通过配置
 
    注意：需要启用`<mvc:annotation-driven>`注解驱动标签，因为该注解底层的实现要用到做格式转换的类，该注解驱动就可以启用该类。
 
+   > 全注解开发时，注解驱动标签使用`@EnableWebMvc`注解来代替。
+
    如果形参是`Student`POJO类，它里面有`Date`类型的属性需要匹配前端传来的日期串，那么就**在`Student`类的属性或`setter`方法上使用该注解**。
 
    如果要将包含`Date`属性的对象返回给前端（返回的是一个JSON串），那么就**在POJO类的属性或`getter`上使用注解`@JsonFormat()`**，来将`Date`类型属性转为`String`。
 
    如果控制器类中有很多控制器方法，很多方法都要接收`Date`类型，在形参上一个个写注解太麻烦了，此时可以在该控制器类中加上一个方法，用于**注册一个全局的数据处理**：
-
+   
    ```java
    //该控制器类中注册一个全局的数据处理注解
    @InitBinder
@@ -660,12 +664,13 @@ URL前加上`redirect:`表示使用`RedirectView`这个视图，它是专门做�
 我们可以在Spring MVC的配置文件中，通过配置**视图控制器**标签来做到这一点：
 
 ```xml
-<mvc:view-controller path="/test" view-name="index.jsp">
+<mvc:view-controller path="/test" view-name="index">
 ```
 
-它相当于写了一个控制器方法帮我们对JSP视图进行了转发。
+> 它相当于写了一个控制器方法帮我们对JSP视图进行了转发。
+>
 
-`path`和`view-name`属性用于配置，将某个URL直接映射到特定的视图上，不再经过控制器方法。注意：其中的视图名是逻辑名称，会拼接上视图解析器的前后缀的。
+`path`和`view-name`属性用于配置，将某个URL直接映射到特定的视图上，不再经过控制器方法。注意：其中`view-name`是逻辑视图名，会拼接上视图解析器的前后缀的。
 
 一般情况下`<mvc:view-controller>`用于替代一些没有业务逻辑的控制器方法，例如首页、错误页面等。当用户访问配置的URL时，框架将直接匹配到对应的视图，而无需再经过其他控制器方法的处理。
 
@@ -1360,6 +1365,7 @@ Filter、Servlet、Interceptor、Controller的执行顺序：
      public class WebConfig implements WebMvcConfigurer {
          @Override
          public void addInterceptors(InterceptorRegistry registry) {
+             // 多个拦截器可以写多个add方法
              registry.addInterceptor(new LoginInterceptor())
                      .addPathPatterns("/**")          // 拦截所有路径
                      .excludePathPatterns(            // 排除不需要拦截的路径
@@ -1371,13 +1377,13 @@ Filter、Servlet、Interceptor、Controller的执行顺序：
          }
      }
      ```
-
+   
    - XML方式：
-
+   
      在 `spring-mvc.xml` 中使用 `<mvc:interceptors>` 标签。
-
+   
      简单配置，默认拦截所有分发过来的请求：
-
+   
      ```xml
      <mvc:interceptors>
          <bean class="com.example.interceptor.LoginInterceptor"/>
@@ -1385,11 +1391,12 @@ Filter、Servlet、Interceptor、Controller的执行顺序：
          <!-- <ref bean="loginInterceptor"/> -->
      </mvc:interceptors>
      ```
-
+   
      复杂配置，定义哪些路径包含、哪些路径排除掉：
-
+   
      ```xml
      <mvc:interceptors>
+         <!-- 多个拦截器可以写多个标签 -->
          <mvc:interceptor>
              <!-- 拦截所有路径 -->
              <mvc:mapping path="/**"/>
@@ -1407,395 +1414,6 @@ Filter、Servlet、Interceptor、Controller的执行顺序：
 
 1. 所有的`preHandle()`都返回`true`时，拦截器的顺序根据MVC配置文件中的先后顺序。
 2. 只要有一个拦截器`preHandle()`返回`false`，所有的`postHandle()`都不执行。但返回`false`的拦截器的前面的拦截器，会逆序在视图渲染后执行`afterCompletion()`方法。
-
-## SSM整合开发（XML）
-
-1. 创建包结构：![image-20240409195649888](./assets/image-20240409195649888.png)
-
-2. 在`web.xml`中进行配置：
-
-   ```xml
-   <?xml version="1.0" encoding="UTF-8"?>
-   <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
-            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-            xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd" version="6.0" metadata-complete="false">
-   <!--    注册中央调度器-->
-       <servlet>
-           <servlet-name>springmvc</servlet-name>
-           <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
-           <init-param>
-               <param-name>contextConfigLocation</param-name>
-               <param-value>classpath:springmvc.xml</param-value>
-           </init-param>
-           <load-on-startup>1</load-on-startup>
-       </servlet>
-       <servlet-mapping>
-           <servlet-name>dispatcherServlet</servlet-name>
-           <url-pattern>/</url-pattern>
-       </servlet-mapping>
-   
-   <!--    注册spring的监听器
-           ContextLoaderListener监听器会在Web应用程序启动时，创建Spring的根应用程序上下文，
-           并将spring容器beanFactory对象存储在Context域中，以便在整个应用程序中共享Spring容器。这样可以确保在整个
-           应用程序中都可以访问到Spring管理的Bean，实现了IoC容器的初始化和管理 -->
-       <context-param>
-           <param-name>contextConfigLocation</param-name>
-           <param-value>classpath:applicationContext.xml</param-value>
-       </context-param>
-       <listener>
-           <listener-class>org.springframework.web.context.ContextLoaderListener</listener-class>
-       </listener>
-   
-   <!--    字符编码过滤器-->
-       <filter>
-           <filter-name>characterEncodingFilter</filter-name>
-           <filter-class>org.springframework.web.filter.CharacterEncodingFilter</filter-class>
-           <init-param>
-               <param-name>encoding</param-name>
-               <param-value>UTF-8</param-value>
-           </init-param>
-           <init-param>
-               <param-name>forceRequestEncoding</param-name>
-               <param-value>true</param-value>
-           </init-param>
-           <init-param>
-               <param-name>forceResponseEncoding</param-name>
-               <param-value>true</param-value>
-           </init-param>
-       </filter>
-       <filter-mapping>
-           <filter-name>characterEncodingFilter</filter-name>
-           <url-pattern>/*</url-pattern>
-       </filter-mapping>
-   </web-app>
-   ```
-   
-3. 编写`applicationContext.xml`：（这是spring的核心配置文件）
-
-   ```xml
-   <?xml version="1.0" encoding="UTF-8"?>
-   <beans xmlns="http://www.springframework.org/schema/beans"
-          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-          xmlns:context="http://www.springframework.org/schema/context" xmlns:tx="http://www.springframework.org/schema/tx"
-          xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd">
-   <!--    引入jdbc-->
-       <context:property-placeholder location="classpath:jdbc.properties"/>
-       <context:component-scan base-package="com.itheima.service"/>
-   
-   <!--    数据源-->
-       <bean id="dataSource" class="com.alibaba.druid.pool.DruidDataSource" init-method="init" destroy-method="close">
-           <property name="driverClassName" value="${jdbc.driver}"/>
-           <property name="url" value="${jdbc.url}"/>
-           <property name="username" value="${jdbc.username}"/>
-           <property name="password" value="${jdbc.password}"/>
-       </bean>
-   
-   <!--    SqlSessionFactory -->
-       <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
-           <property name="dataSource" ref="dataSource"/>
-           <property name="configLocation" value="classpath:mybatis-config.xml"/>
-           <!-- mapper文件的位置 -->
-           <property name="mapperLocations" value="classpath:com/itheima/mapper/*.xml"/>
-           <property name="typeAliasesPackage" value="com.itheima.bean"/>
-       </bean>
-   
-   <!-- mapper文件位置，配置mapper扫描器，主要扫描mapper接口，生成接口的代理Mapper类。然后会自动将mapper实现类对象纳入spring容器的管理，不需要我们手动getMapper了 -->
-       <bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
-           <!-- mapper接口的位置 -->
-           <property name="basePackage" value="com.itheima.mapper"/>
-           <property name="sqlSessionFactoryBeanName" value="sqlSessionFactory"/>
-       </bean>
-   
-       <!-- 配置事务管理器 -->
-   	<bean id="txManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
-   		<property name="dataSource" ref="dataSource"/>
-   	</bean>
-   
-       <!-- 启用事务注解扫描 -->
-   	<tx:annotation-driven transaction-manager="txManager"/>
-   </beans>
-   ```
-   
-4. `mybatis-config.xml`核心配置文件只剩下全局的配置了：
-
-   ```xml
-   <?xml version="1.0" encoding="UTF-8" ?>
-   <!DOCTYPE configuration
-           PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
-           "http://mybatis.org/dtd/mybatis-3-config.dtd">
-   <configuration>
-       <!-- 全局设置标签 -->
-       <settings>
-           <!-- 启用标准日志组件 -->
-           <setting name="logImpl" value="STDOUT_LOGGING"/>
-           <!-- 开启驼峰命名自动映射 -->
-           <setting name="mapUnderscoreToCamelCase" value="true"/>
-           <!-- 开启全局懒加载 -->
-           <setting name="lazyLoadingEnabled" value="true"/>
-       </settings>
-   </configuration>
-   ```
-
-5. 最后是Spring MVC的核心配置文件`springmvc.xml`：
-
-   ```xml
-   <?xml version="1.0" encoding="UTF-8"?>
-   <beans xmlns="http://www.springframework.org/schema/beans"
-          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-          xmlns:context="http://www.springframework.org/schema/context"
-          xmlns:mvc="http://www.springframework.org/schema/mvc"
-          xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
-          http://www.springframework.org/schema/context https://www.springframework.org/schema/context/spring-context.xsd
-          http://www.springframework.org/schema/mvc https://www.springframework.org/schema/mvc/spring-mvc.xsd">
-   		<!-- 组件扫描，springmvc只负责处理器 -->
-       <context:component-scan base-package="com.itheima.handler"/>
-   
-       <!-- 视图解析器 -->
-       <bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
-           <property name="prefix" value="/WEB-INF/jsp/"/>
-           <property name="suffix" value=".jsp"/>
-       </bean>
-   
-       <!-- 注解驱动 -->
-       <mvc:annotation-driven/>
-       <!-- 视图控制器 -->
-       <mvc:view-controller path="/test" view-name="index.jsp">
-   
-       <!-- 配置静态资源处理，mapping指定访问的url，location是资源在本地的地址；可以有多个 -->
-       <mvc:resources mapping="/static/**" location="/static/"/>
-   </beans>
-   ```
-
-## SSM整合开发（全注解）
-
-- #### `web.xml`文件的替代
-
-  > - Servlet3.0规范后新增了一个特性，`web.xml`文件可以不写了。Servlet规范中新加了一个`ServletContainerInitializer`（Servlet容器初始化器）接口，当Tomcat服务器启动的时候，会自动在该项目的源码中找 `ServletContainerInitializer`接口的实现类，找到后实例化对象，并后调用它的`onStartup()`方法来完成Servlet容器（上下文）的初始化，创建所有的Servlet实例。
-  >
-  > - 编写WebInitializer类实现`ServletContainerInitializer`接口重写`onStartup()`方法：
-  >
-  >   ```java
-  >   public class WebInitializer implements WebApplicationInitializer {
-  >       @Override
-  >       public void onStartup(ServletContext servletContext) {
-  >           // 创建 Spring 应用程序上下文
-  >           AnnotationConfigWebApplicationContext springContext = new AnnotationConfigWebApplicationContext();
-  >           springContext.register(SpringConfig.class);
-  >                         
-  >           // 配置 Spring MVC 的中央调度器 DispatcherServlet
-  >           AnnotationConfigWebApplicationContext mvcContext = new AnnotationConfigWebApplicationContext();
-  >           //让SpringMVC容器拿到ServletContext对象
-  >           mvcContext.setServletContext(servletContext);
-  >           mvcContext.register(MvcConfig.class);
-  >           ServletRegistration.Dynamic servlet = servletContext.addServlet("dispatcherServlet", new DispatcherServlet(mvcContext));
-  >           servlet.setLoadOnStartup(1);
-  >           servlet.addMapping("/");
-  >                         
-  >           // 配置字符编码过滤器
-  >           FilterRegistration.Dynamic filter = servletContext.addFilter("characterEncodingFilter", CharacterEncodingFilter.class);
-  >           filter.setInitParameter("encoding", "UTF-8");
-  >           filter.setInitParameter("forceRequestEncoding", "true");
-  >           filter.setInitParameter("forceResponseEncoding", "true");
-  >           filter.addMappingForUrlPatterns(null, true, "/*");
-  >       }
-  >   }
-  >   ```
-  >
-
-  Spring框架中提供了一个对该接口的实现类`SpringServletContainerInitializer`，该实现类的`onStartup()`方法中去加载所有实现了`WebApplicationInitializer`接口的类，该接口下的一个子抽象类`AbstractAnnotationConfigDispatcherServletInitializer`是我们要用的。当我们编写类继承该抽象类，并实现它的抽象方法`onStartup()`后，Tomcat服务器启动时就根据我们写的这个类来初始化Servlet容器（上下文），替代了原来的`web.xml`文件。Spring提供的这种方式，比直接实现`WebApplicationInitializer`的方式更好用：
-
-  ![img23432432](./assets/img23432432.png)
-
-  #### 编写抽象类`AbstractAnnotationConfigDispatcherServletInitializer`的实现类：（不需要web.xml了）
-
-  ```java
-  // 写这个配置类就相当于在写web.xml文件
-  public class WebAppInitializer extends AbstractAnnotationConfigDispatcherServletInitializer {
-      // Spring的配置类
-      @Override
-      protected Class<?>[] getRootConfigClasses() {
-          return new Class[]{SpringConfig.class};//需要在外部有一个spring的配置类，类上有@Configuration标注
-      }
-      // Spring MVC的配置类
-      @Override
-      protected Class<?>[] getServletConfigClasses() {
-          return new Class[]{SpringMvcConfig.class};//需要在外部有一个SpringMvcConfig的配置类，类上有@Configuration标注
-      }
-      // 用于配置 DispatcherServlet 的url-pattern，因为这种方式中央调度器已经配置好了，启动时就会创建，容器中叫dispatcherServlet
-      @Override
-      protected String[] getServletMappings() {
-          return new String[]{"/"};
-      }
-  
-  	// 配置过滤器的方法，不设置的话过滤器的urlPattern默认是/*
-      @Override
-      protected Filter[] getServletFilters() {
-          //字符编码过滤器
-          CharacterEncodingFilter characterEncodingFilter = new CharacterEncodingFilter();
-          characterEncodingFilter.setEncoding("UTF-8");
-          characterEncodingFilter.setForceRequestEncoding(true);
-          characterEncodingFilter.setForceResponseEncoding(true);
-  
-          //配置hidden过滤器
-          HiddenHttpMethodFilter hiddenHttpMethodFilter = new HiddenHttpMethodFilter();
-          return new Filter[]{characterEncodingFilter, hiddenHttpMethodFilter};//注意字符编码过滤器在前
-      }
-  }
-  /*如果希望自定义过滤器的url，可以重写该方法来完成：
-  @Override
-  protected void registerCharacterEncodingFilter(ServletContext servletContext) {
-      FilterRegistration.Dynamic characterEncodingFilter = servletContext.addFilter("characterEncodingFilter", CharacterEncodingFilter.class);
-      characterEncodingFilter.setInitParameter("encoding", "UTF-8");
-      characterEncodingFilter.setInitParameter("forceEncoding", "true");
-      characterEncodingFilter.addMappingForUrlPatterns(EnumSet.allOf(DispatcherType.class), true, "/*");
-  }
-  */
-  ```
-
-- ##### Spring MVC的配置类：
-
-  ```java
-  @Configuration
-  @ComponentScan("com.itheima.controller")
-  // 开启注解驱动
-  @EnableWebMvc
-  public class SpringMVCConfig implements WebMvcConfigurer {//SpringMVC配置类要用到该接口的方法
-      //Thymeleaf视图解析器的配置，注意顺序
-      @Bean
-      public ThymeleafViewResolver viewResolver(SpringTemplateEngine springTemplateEngine) {
-          ThymeleafViewResolver resolver = new ThymeleafViewResolver();
-          resolver.setTemplateEngine(springTemplateEngine);
-          resolver.setCharacterEncoding("UTF-8");
-          resolver.setOrder(1);
-          return resolver;
-      }
-  
-      @Bean
-      public SpringTemplateEngine templateEngine(SpringResourceTemplateResolver templateResolver) {
-          SpringTemplateEngine templateEngine = new SpringTemplateEngine();
-          templateEngine.setTemplateResolver(templateResolver);
-          return templateEngine;
-      }
-  
-      @Bean
-      public SpringResourceTemplateResolver templateResolver(ApplicationContext applicationContext) {
-          SpringResourceTemplateResolver resolver = new SpringResourceTemplateResolver();
-          resolver.setApplicationContext(applicationContext);
-          resolver.setPrefix("/WEB-INF/template/");
-          resolver.setSuffix(".html");
-          resolver.setTemplateMode(TemplateMode.HTML);
-          resolver.setCharacterEncoding("UTF-8");
-          resolver.setCacheable(false);//开发时关闭Thymeleaf的缓存
-          return resolver;
-      }
-  
-  //    JSP的视图解析器
-  //    @Bean
-  //    public InternalResourceViewResolver jspViewResolver() {
-  //        InternalResourceViewResolver jspViewResolver = new InternalResourceViewResolver();
-  //        jspViewResolver.setPrefix("/WEB-INF/template/");
-  //        jspViewResolver.setSuffix(".jsp");
-  //        return jspViewResolver;
-  //    }
-  
-      //让DefaultServlet来处理静态资源
-      @Override
-      public void configureDefaultServletHandling(DefaultServletHandlerConfigurer configurer) {
-          configurer.enable();
-      }
-      //让SpringMVC来处理静态资源
-  //    @Override
-  //    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-  //        registry.addResourceHandler("/static/**").addResourceLocations("/static/");
-  //        //可以继续注册多个..
-  //    }
-  
-      //视图控制器
-      @Override
-      public void addViewControllers(ViewControllerRegistry registry) {
-          registry.addViewController("/test").setViewName("index.jsp");
-          //可以继续配置多个..
-      }
-  
-      //配置拦截器
-      @Override
-      public void addInterceptors(InterceptorRegistry registry) {
-          MyInterceptor myInterceptor = new MyInterceptor();
-          registry.addInterceptor(myInterceptor).addPathPatterns("/**").excludePathPatterns("/test");
-          //可以继续配置多个..
-      }
-  }
-  ```
-
-- ##### Spring的配置类：（也可以将下面2个配置类的配置都写在SpringConfig配置类中）
-
-  ```java
-  @Configuration
-  @ComponentScan("com.itheima.service")
-  @PropertySource("classpath:jdbc.properties")
-  @Import({DataSourceConfig.class, MybatisConfig.class})
-  //开启事务的注解驱动
-  @EnableTransactionManagement
-  public class SpringConfig {
-      @Bean("txManager")
-      public DataSourceTransactionManager txManager(DataSource dataSource){
-          DataSourceTransactionManager txManager = new DataSourceTransactionManager();
-          txManager.setDataSource(dataSource);
-          return txManager;
-      }
-  }
-  ```
-
-  > `DataSourceConfig.java`：
-
-  ```java
-  public class DataSourceConfig {
-      @Value("${jdbc.driver}")
-      private String driver;
-      @Value("${jdbc.url}")
-      private String url;
-      @Value("${jdbc.username}")
-      private String username;
-      @Value("${jdbc.password}")
-      private String password;
-  
-      @Bean("dataSource")
-      public DataSource getDataSource(){
-          DruidDataSource dataSource = new DruidDataSource();
-          dataSource.setDriverClassName(driver);
-          dataSource.setUrl(url);
-          dataSource.setUsername(username);
-          dataSource.setPassword(password);
-          return dataSource;
-      }
-      //还有以下的getter and setter...
-  }
-  ```
-
-  > `MybatisConfig.java`：
-
-  ```java
-  public class MybatisConfig {
-      @Bean("sqlSessionFactory")
-      public SqlSessionFactory sqlSessionFactory(DataSource dataSource) throws Exception {
-          SqlSessionFactoryBean sqlSessionFactoryBean = new SqlSessionFactoryBean();
-          sqlSessionFactoryBean.setDataSource(dataSource);
-          sqlSessionFactoryBean.setTypeAliasesPackage("com.itheima.bean");
-          //设置mapper文件的位置
-          Resource[] resources = new PathMatchingResourcePatternResolver().getResources("classpath:com/itheima/mapper/*.xml");
-          sqlSessionFactoryBean.setMapperLocations(resources);
-          //也可以直接返回sqlSessionFactoryBean对象，Spring会自动用该对象创建sqlSessionFactory对象。但此时@Bean的名字是sqlSessionFactoryBean的名字
-          return sqlSessionFactoryBean.getObject();
-      }
-      @Bean
-      public MapperScannerConfigurer mapperScannerConfigurer(){
-          MapperScannerConfigurer mapperScannerConfigurer = new MapperScannerConfigurer();
-          mapperScannerConfigurer.setBasePackage("com.itheima.mapper");
-          mapperScannerConfigurer.setSqlSessionFactoryBeanName("sqlSessionFactory");
-          return mapperScannerConfigurer;
-      }
-  }
-  ```
 
 ------
 

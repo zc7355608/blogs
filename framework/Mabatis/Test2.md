@@ -138,7 +138,7 @@ MyBatis配置文件中可以引入外部的`properties`属性配置文件，通�
 ```java
 public class CarMapperImpl implements CarMapper {
     @Override
-    public Car selectById(Long id) {
+    public Car selectById(Integer id) {
         SqlSession sqlSession = SqlSessionUtil.openSession();
         Car car = sqlSession.selectOne("selectById", id);
         sqlSession.close();
@@ -346,7 +346,7 @@ public int update(com.itheima.pojo.Car arg0){
     int count = sqlSession.update("com.itheima.dao.CarMapper.update", arg0);
     return count;
 }
-public com.itheima.pojo.Car selectById(java.lang.Long arg0){
+public com.itheima.pojo.Car selectById(java.lang.Integer arg0){
     org.apache.ibatis.session.SqlSession sqlSession = com.ithemia.utils.SqlSessionUtil.openSession();
     com.itheima.pojo.Car obj = sqlSession.selectOne("com.itheima.dao.CarMapper.selectById", arg0);
     return obj;
@@ -456,7 +456,7 @@ carMapper.select();
      </typeAliases>
      ```
      
-     > 实际上Mybatis中内置了许多常用类的别名，`java.lang.Long`就可以直接写为`long/Long`就行。
+     > 实际上Mybatis中内置了许多常用类的别名，`java.lang.Integer`就可以直接写为`int/Integer`就行。
 
 2. ##### `<mapper>`标签：
 
